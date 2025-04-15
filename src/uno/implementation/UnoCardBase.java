@@ -6,34 +6,35 @@ import java.util.Objects;
 
 public abstract class UnoCardBase implements IUnoCard
 {
-    private final String id;
-    private final String color;
+    private final String cardName;
+    private final String cardColor;
 
-    public UnoCardBase(String id, String color)
+    public UnoCardBase(String name, String color)
     {
-        this.id = id;
-        this.color = color;
+        this.cardName = name;
+        this.cardColor = color;
     }
 
     @Override
-    public String getId() {
-        return id;
+    public String getCardName() {
+        return cardName;
     }
 
     @Override
-    public String getColor() {
-        return color;
+    public String getCardColor()
+    {
+        return cardColor;
     }
 
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         UnoCardBase that = (UnoCardBase) o;
-        return Objects.equals(id, that.id) && Objects.equals(color, that.color);
+        return Objects.equals(cardName, that.cardName) && Objects.equals(cardColor, that.cardColor);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, color);
+        return Objects.hash(cardName, cardColor);
     }
 }

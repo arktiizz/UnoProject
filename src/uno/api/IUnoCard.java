@@ -2,6 +2,9 @@ package uno.api;
 
 public interface IUnoCard
 {
-    String getId();
-    String getColor();
+    // Card "name"
+    String getCardName();
+
+    // Use a string because game can be extended with additional colors
+    String getCardColor();
 }
