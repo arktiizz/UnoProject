@@ -3,6 +3,7 @@ package uno.implementation;
 import uno.api.IUnoCard;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 
 public class UnoCardManager
@@ -91,5 +92,9 @@ public class UnoCardManager
     public void discardCard(IUnoCard card)
     {
         DiscardPile.addLast(card);
+    }
+
+    public ArrayList<IUnoCard> getDiscardPile() {
+        return DiscardPile;
     }
 }
