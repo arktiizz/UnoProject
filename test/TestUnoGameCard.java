@@ -8,7 +8,7 @@ import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class TestUnoGame_Card {
+public class TestUnoGameCard {
 
 
         private UnoGame game;
