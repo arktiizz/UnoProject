@@ -1,14 +1,14 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uno.api.IUnoCard;
+import uno.api.UnoException;
 import uno.implementation.*;
 
 import java.util.ArrayList;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class TestUnoGame {
+public class TestUnoGame_Card {
 
 
         private UnoGame game;
@@ -87,8 +87,40 @@ public class TestUnoGame {
             assertEquals(charles, game.getCurrentTurnPlayer());
         }
         @Test
-        public void testCoupsIllegaux(){
-            
+        public void testCarteIllegal(){
+            assertEquals(alice, game.getCurrentTurnPlayer());
+            IUnoCard _6_JAUNE = new UnoNumberCard(6, "Jaune");
+            //Alice pose le 6 Jaune => Vérifier si on rentre dans le catch
+            UnoException exception = assertThrows(UnoException.class, () -> {
+                game.playerDiscardCard(alice, _6_JAUNE);
+            });
+            //Vérifier donc qu'elle a toujours le même nombre de cartes
+            assertEquals(3, alice.getHand().size());
+            //Vérifier qu'elle possèdde toujours la carte
+            ArrayList<IUnoCard> aliceHand = alice.getHand();
+            assertTrue(aliceHand.contains(_6_JAUNE));
+        }
+        @Test
+        public void testDeuxCartesSuite(){
+            //Alice pose le 2 Vert et finit son tour
+            //Bob pose le 3 Bleu et finit son tour
+            //Charles pose le 6 Bleu
+            //Vérifier que Charles possède 2 cartes
+            //Charles pose le 7 Bleu (légal mais il a déjà joué)
+            //Vérifier le catch approprié que Charles possède toujours 2 cartes dont le 2 bleu
+
+        }
+        @Test
+        public void testFinitTourSansRienFaire(){
+            //Alice finit son tour
+            //vérifier dans le catch que Alice possède toujours 3 cartes
+        }
+        @Test
+        public void testJoueEtPioche(){
+            //Alice joue le 2 Vert (RAS)
+            //Alice picohe
+            //Vérifier catch et Alice possède 2 cartes
+            //Vérifier carte de la pioche toujours le 6 Jaune
         }
     }
 
