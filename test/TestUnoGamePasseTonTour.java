@@ -1,9 +1,9 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uno.implementation.UnoCardManager;
-import uno.implementation.UnoGame;
-import uno.implementation.UnoNumberCard;
-import uno.implementation.UnoPlayer;
+import uno.implementation.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TestUnoGamePasseTonTour {
     private UnoGame game;
@@ -23,7 +23,7 @@ public class TestUnoGamePasseTonTour {
         game.addPlayer(bob);
         game.addPlayer(charles);
 
-        alice.addToHand(new UnoNumberCard(2, "Vert"));
+        //alice.addToHand(new UnoCardBase("Passe","Rouge"));
         alice.addToHand(new UnoNumberCard(6, "Jaune"));
         alice.addToHand(new UnoNumberCard(1, "Rouge"));
 
@@ -37,12 +37,21 @@ public class TestUnoGamePasseTonTour {
 
 
         UnoCardManager cardManager = new UnoCardManager();
+        //le tas
         cardManager.discardCard(new UnoNumberCard(8, "Vert"));
+        //la pioche
+        cardManager.addCard(new UnoNumberCard(6, "Jaune"));
+        cardManager.addCard(new UnoNumberCard(4, "Rouge"));
+        cardManager.addCard(new UnoNumberCard(2, "Vert"));
+        cardManager.addCard(new UnoNumberCard(5, "Bleu"));
+        cardManager.addCard(new UnoNumberCard(0, "Vert"));
     }
     @Test
     public void coupsLegauxAvecPTT(){
         //Vérifier que Alice est bien le joueur courant
+        assertEquals(alice,game.getCurrentTurnPlayer());
         //Alice pose le « Passe ton tout rouge »
+
         //Alice finit son tour
         //Vérifier que Charles est le joueur courant
         //Vérifier que la carte du tas est bien le « Passe ton tour rouge »

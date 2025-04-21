@@ -15,6 +15,7 @@ public class TestUnoGameCard {
         private UnoPlayer alice;
         private UnoPlayer bob;
         private UnoPlayer charles;
+        private UnoCardManager cardManager;
 
         @BeforeEach
         public void init() {
@@ -42,7 +43,14 @@ public class TestUnoGameCard {
 
 
             UnoCardManager cardManager = new UnoCardManager();
+            //le tas
             cardManager.discardCard(new UnoNumberCard(8, "Vert"));
+            //la pioche
+            cardManager.addCard(new UnoNumberCard(6, "Jaune"));
+            cardManager.addCard(new UnoNumberCard(4, "Rouge"));
+            cardManager.addCard(new UnoNumberCard(2, "Vert"));
+            cardManager.addCard(new UnoNumberCard(5, "Bleu"));
+            cardManager.addCard(new UnoNumberCard(0, "Vert"));
         }
 
 
@@ -91,9 +99,7 @@ public class TestUnoGameCard {
             assertEquals(alice, game.getCurrentTurnPlayer());
             IUnoCard _6_JAUNE = new UnoNumberCard(6, "Jaune");
             //Alice pose le 6 Jaune => Vérifier si on rentre dans le catch
-            UnoException exception = assertThrows(UnoException.class, () -> {
-                game.playerDiscardCard(alice, _6_JAUNE);
-            });
+            assertThrows(UnoException.class, () -> {game.playerDiscardCard(alice, _6_JAUNE);});
             //Vérifier donc qu'elle a toujours le même nombre de cartes
             assertEquals(3, alice.getHand().size());
             //Vérifier qu'elle possèdde toujours la carte
@@ -103,24 +109,38 @@ public class TestUnoGameCard {
         @Test
         public void testDeuxCartesSuite(){
             //Alice pose le 2 Vert et finit son tour
+            assertTrue(game.playerDiscardCard(alice,new UnoNumberCard(2, "Vert") ));
+            assertEquals(bob, game.getCurrentTurnPlayer());
             //Bob pose le 3 Bleu et finit son tour
+            assertTrue(game.playerDiscardCard(bob,new UnoNumberCard(3, "Bleu") ));
+            assertEquals(charles, game.getCurrentTurnPlayer());
             //Charles pose le 6 Bleu
+            assertTrue(game.playerDiscardCard(charles,new UnoNumberCard(6, "Bleu") ));
             //Vérifier que Charles possède 2 cartes
+            assertEquals(2, charles.getHand().size());
             //Charles pose le 7 Bleu (légal mais il a déjà joué)
             //Vérifier le catch approprié que Charles possède toujours 2 cartes dont le 2 bleu
+            assertThrows(UnoException.class, () -> {game.playerDiscardCard(charles, new UnoNumberCard(7,"Bleu"));});
+            assertEquals(2, charles.getHand().size());
+            assertTrue(charles.getHand().contains(new UnoNumberCard(2, "Bleu")));
 
         }
         @Test
         public void testFinitTourSansRienFaire(){
             //Alice finit son tour
             //vérifier dans le catch que Alice possède toujours 3 cartes
+
         }
         @Test
         public void testJoueEtPioche(){
             //Alice joue le 2 Vert (RAS)
-            //Alice picohe
+            assertTrue(game.playerDiscardCard(alice,new UnoNumberCard(2, "Vert")));
+            //Alice pioche
             //Vérifier catch et Alice possède 2 cartes
+            assertThrows(UnoException.class, () -> {alice.addToHand(cardManager.drawCard());});
+            assertEquals(2, alice.getHand().size());
             //Vérifier carte de la pioche toujours le 6 Jaune
+            assertEquals(new UnoNumberCard(6, "Jaune"), cardManager.drawCard());
         }
     }
 
