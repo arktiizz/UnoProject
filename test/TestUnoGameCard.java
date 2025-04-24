@@ -52,7 +52,7 @@ public class TestUnoGameCard {
             cardManager.addCard(new UnoNumberCard(5, "Blue"));
             cardManager.addCard(new UnoNumberCard(0, "Green"));
 
-            game.startGame();
+            game.startGame(alice);
 
         }
 

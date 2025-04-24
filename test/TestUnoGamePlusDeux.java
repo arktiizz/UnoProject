@@ -47,7 +47,7 @@ public class TestUnoGamePlusDeux {
         cardManager.addCard(new UnoNumberCard(4, "Rouge"));
         cardManager.addCard(new UnoNumberCard(2, "Vert"));
 
-        game.startGame();
+        game.startGame(alice);
     }
 
     @Test
