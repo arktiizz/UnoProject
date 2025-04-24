@@ -90,7 +90,7 @@ public class UnoGame
         if (player == null)
             throw new IllegalArgumentException("Failed to player draw card, player is null");
 
-        if (player != getCurrentTurnPlayer())
+        if (!player.equals(getCurrentTurnPlayer()))
             throw new IllegalMoveException("Can't perform actions, player is not the current player");
 
         if (hasPlayerDrawnCard || hasPlayerPlayedCard)
