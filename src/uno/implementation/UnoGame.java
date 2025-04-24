@@ -175,7 +175,7 @@ public class UnoGame
         hasPlayerPlayedCard = false;
         hasPlayerDrawnCard = false;
 
-        currentPlayer = (currentPlayer + 1) % players.size();
+        currentPlayer = (currentPlayer - 1) % players.size();
 
         turnStart(getCurrentTurnPlayer());
     }
