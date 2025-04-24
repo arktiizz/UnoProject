@@ -15,6 +15,7 @@ public class UnoGame
     UnoCardManager cardManager = new UnoCardManager();
     private int currentPlayer = 0;
     private boolean gameRunning = false;
+    //private final ArrayList<IUnoPlayer> playersWhoDrewThisTurn = new ArrayList<>();
 
     private OnPlayerDrawCardHandler playerDrawCardHandler;
 
@@ -89,13 +90,13 @@ public class UnoGame
     public boolean playerDiscardCard(IUnoPlayer player, IUnoCard card) throws UnoException
     {
         if (player != getCurrentTurnPlayer())
-            return false;
+            throw new UnoException("Ce n'est pas le tour du joueur.");
 
         if (!canCardBeDiscarded(card))
-            return false;
+            throw new UnoException("La carte ne peut pas être jouée.");
 
         if (!player.removeFromHand(card))
-            return false;
+            throw new UnoException("La carte n'est pas dans la main du joueur.");
 
         cardManager.discardCard(card);
 
@@ -116,21 +117,19 @@ public class UnoGame
             throw new IllegalArgumentException("Failed to player draw card, player is null");
 
         if (!getCurrentTurnPlayer().equals(player))
-            return;
+            throw new UnoException("Ce n'est pas le tour du joueur.");
         drawCard(player);
+        //playersWhoDrewThisTurn.add(player);
         nextPlayer();
     }
 
-    public boolean canCardBeDiscarded(IUnoCard card)
-    {
+    public boolean canCardBeDiscarded(IUnoCard card) {
         IUnoCard lastCard = cardManager.getLastDiscardedCard();
         if (lastCard == null)
             return true;
 
-        if (card instanceof UnoNumberCard numberCard)
-        {
-            if (lastCard instanceof UnoNumberCard lastNumberCard)
-            {
+        if (card instanceof UnoNumberCard numberCard) {
+            if (lastCard instanceof UnoNumberCard lastNumberCard) {
                 return lastNumberCard.getCardName().equals(numberCard.getCardName()) ||
                         lastNumberCard.getCardColor().equals(numberCard.getCardColor());
             }
@@ -138,10 +137,15 @@ public class UnoGame
             return false;
         }
 
-        if (card instanceof UnoPlusTwoCard plusTwoCard)
-        {
-            if (lastCard instanceof UnoPlusTwoCard lastPlusTwoCard)
+        if (card instanceof UnoPlusTwoCard plusTwoCard) {
+            // Vérifie si la carte au sommet est de la même couleur
+            if (lastCard instanceof UnoNumberCard lastNumberCard) {
+                return lastNumberCard.getCardColor().equals(plusTwoCard.getCardColor());
+            }
+            // Vérifie si la carte au sommet est aussi un "+2" de la même couleur
+            if (lastCard instanceof UnoPlusTwoCard lastPlusTwoCard) {
                 return lastPlusTwoCard.getCardColor().equals(plusTwoCard.getCardColor());
+            }
 
             return false;
         }
@@ -154,11 +158,11 @@ public class UnoGame
     	if (players.size() < 2) 
     		throw new IllegalStateException("Failed to start game, too few players");
 
-        for (int i = 0; i < 7; i++)
+        /*for (int i = 0; i < 7; i++)
         {
             for (IUnoPlayer player : players)
                 drawCard(player);
-        }
+        }*/
 
     	gameRunning = true;
     }
