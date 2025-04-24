@@ -5,6 +5,9 @@ import uno.implementation.UnoGame;
 import uno.implementation.UnoNumberCard;
 import uno.implementation.UnoPlayer;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 public class TestUnoGameUno {
     private UnoGame game;
     private UnoPlayer alice;
@@ -43,7 +46,9 @@ public class TestUnoGameUno {
     @Test
     public void unoBonMoment(){
         //Vérifier qu'Alice a birn 2 cartes
+        assertEquals(2,alice.getHand().size());
         //Alice pose le 2 Vert
+        game.playerDiscardCard(alice,new UnoNumberCard(2,"Vert"));
         //Alice dit Uno !
         //Alice finit son tour
         //Vérifier qu'Alice n'a plus qu'une seule carte
