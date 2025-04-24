@@ -76,6 +76,12 @@ public class ServerApplication
             System.out.println("Player wins!");
         });
 
+        for (int i = 0; i < 7; i++)
+        {
+            game.drawCard(player1);
+            game.drawCard(player2);
+        }
+
         game.startGame(player1);
     }
 }

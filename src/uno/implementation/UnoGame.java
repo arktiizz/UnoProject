@@ -47,7 +47,7 @@ public class UnoGame
             throw new UnoException("Can't add player to game, the game is already running");
 
         if (!players.contains(player))
-            players.add(player);
+            players.addLast(player);
     }
     
     public IUnoPlayer getCurrentTurnPlayer() throws UnoException
@@ -154,11 +154,7 @@ public class UnoGame
     	if (players.size() < 2) 
     		throw new IllegalStateException("Failed to start game, too few players");
 
-        for (int i = 0; i < 7; i++)
-        {
-            for (IUnoPlayer player : players)
-                drawCard(player);
-        }
+
 
     	gameRunning = true;
 
@@ -175,7 +171,7 @@ public class UnoGame
         hasPlayerPlayedCard = false;
         hasPlayerDrawnCard = false;
 
-        currentPlayer = (currentPlayer - 1) % players.size();
+        currentPlayer = (currentPlayer + 1) % players.size();
 
         turnStart(getCurrentTurnPlayer());
     }
