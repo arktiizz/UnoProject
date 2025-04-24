@@ -2,6 +2,7 @@ package uno.implementation;
 
 import uno.api.IUnoCard;
 import uno.api.IUnoPlayer;
+import uno.api.UnoException;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -62,7 +63,7 @@ public class UnoGame
     }
     
     // Return if the card is successfully discarded
-    public boolean playerDiscardCard(IUnoPlayer player, IUnoCard card)
+    public boolean playerDiscardCard(IUnoPlayer player, IUnoCard card) throws UnoException
     {
         if (player != getCurrentTurnPlayer())
         {
