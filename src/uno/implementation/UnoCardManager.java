@@ -26,7 +26,7 @@ public class UnoCardManager
     // Add a playable card to the game
     public void addCard(IUnoCard card)
     {
-        DrawPile.add(card);
+        DrawPile.addLast(card);
     }
 
     /* GAME FLOW */
