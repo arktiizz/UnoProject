@@ -47,7 +47,11 @@ public class ServerApplication
                 else
                     System.out.println("No discarded card yet");
                 System.out.println("Player hand : " + curPlayer.getHand());
-                System.out.println("Enter 1 to place a card and 2 to draw a card");
+
+                if (!game.getDoesCurrentPlayerDrawnCard())
+                    System.out.println("Enter 1 to place a card and 2 to draw a card");
+                else
+                    System.out.println("Enter 1 to place a card and 2 to skip your turn");
 
                 int choice = scanner.nextInt();
 
@@ -61,14 +65,18 @@ public class ServerApplication
                     else
                         game.playerDiscardCard(curPlayer, curPlayer.getHand().get(cardIdx - 1));
                 }
-                else if (choice == 2)
+                else if (choice == 2 && !game.getDoesCurrentPlayerDrawnCard())
                 {
                     game.playerDrawCard(curPlayer);
-                    // Basically we should be able to play the drown card (if possible)
-                    // but we don't care for this example
                 }
+                else if (choice == 2)
+                {
+                    game.playerSkipTurn(curPlayer);
+                }
+                else
+                    System.out.println("Invalid action");
             }
-            while (game.getCurrentTurnPlayer() == curPlayer);
+            while (game.isGameRunning() && game.getCurrentTurnPlayer() == curPlayer);
         }
     }
 }
