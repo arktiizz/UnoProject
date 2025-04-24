@@ -14,7 +14,7 @@ public class UnoGame
 	private final List<IUnoPlayer> players = new ArrayList<>();
     UnoCardManager cardManager = new UnoCardManager();
     private int currentPlayer = 0;
-    private boolean doesCurrentPlayerDrawnCard = false;
+    private final boolean doesCurrentPlayerDrawnCard = false;
     private boolean gameRunning = false;
 
     private OnPlayerDrawCardHandler playerDrawCardHandler;
@@ -104,42 +104,21 @@ public class UnoGame
         if (player.getHand().isEmpty())
             stopGame(player);
         else
-        {
             nextPlayer();
-            if (card instanceof UnoPlusTwoCard)
-            {
-                drawCard(getCurrentTurnPlayer());
-                drawCard(getCurrentTurnPlayer());
-            }
-
-            // Other card placement rules here
-        }
-
-
 
         return true;
     }
 
-    public void playerDrawCard(IUnoPlayer player) throws UnoException
+    public void playerDrawCard(IUnoPlayer player)
     {
+
+        // TODO: Check if the player has already drawn a card this turn
         if (player == null)
             throw new IllegalArgumentException("Failed to player draw card, player is null");
 
-        if(!canPlayerDrawCard(player))
+        if (!getCurrentTurnPlayer().equals(player))
             return;
-
-        doesCurrentPlayerDrawnCard = true;
         drawCard(player);
-    }
-
-    public void playerSkipTurn(IUnoPlayer player) throws UnoException
-    {
-        if (player == null)
-            throw new IllegalArgumentException("Failed to player draw card, player is null");
-
-        if (!canPlayerSkipTurn(player))
-            return;
-
         nextPlayer();
     }
 
@@ -149,52 +128,30 @@ public class UnoGame
         if (lastCard == null)
             return true;
 
-        if (card instanceof UnoNumberCard || card instanceof UnoPlusTwoCard)
+        if (card instanceof UnoNumberCard numberCard)
         {
-            return lastCard.getCardName().equals(card.getCardName()) ||
-                    lastCard.getCardColor().equals(card.getCardColor());
+            if (lastCard instanceof UnoNumberCard lastNumberCard)
+            {
+                return lastNumberCard.getCardName().equals(numberCard.getCardName()) ||
+                        lastNumberCard.getCardColor().equals(numberCard.getCardColor());
+            }
+
+            return false;
         }
 
-        // Other rules here
+        if (card instanceof UnoPlusTwoCard plusTwoCard)
+        {
+            if (lastCard instanceof UnoPlusTwoCard lastPlusTwoCard)
+                return lastPlusTwoCard.getCardColor().equals(plusTwoCard.getCardColor());
+
+            return false;
+        }
 
         return false;
-    }
-
-    public boolean canPlayerDrawCard(IUnoPlayer player) throws UnoException
-    {
-        if (player == null)
-            return false;
-
-        if (!getCurrentTurnPlayer().equals(player))
-            return false;
-
-        for (IUnoCard card : player.getHand())
-            if (canCardBeDiscarded(card))
-                return false;
-
-        return true;
-    }
-
-    public boolean canPlayerSkipTurn(IUnoPlayer player) throws UnoException
-    {
-        if (player == null)
-            return false;
-
-        if (!getCurrentTurnPlayer().equals(player) || !getDoesCurrentPlayerDrawnCard())
-            return false;
-
-        for (IUnoCard card : player.getHand())
-            if (canCardBeDiscarded(card))
-                return false;
-
-        return true;
     }
     
     public void startGame()
     {
-        if (isGameRunning())
-            throw new UnoException("Failed to start game, game is already running");
-
     	if (players.size() < 2) 
     		throw new IllegalStateException("Failed to start game, too few players");
 
@@ -209,7 +166,6 @@ public class UnoGame
 
     private void nextPlayer()
     {
-        doesCurrentPlayerDrawnCard = false;
         currentPlayer = (currentPlayer + 1) % players.size();
     }
 
@@ -232,21 +188,13 @@ public class UnoGame
         return cardManager;
     }
 
-    public boolean getDoesCurrentPlayerDrawnCard()
-    {
-        return doesCurrentPlayerDrawnCard;
-    }
-
     public IUnoCard getLastDiscardedCard()
     {
         return getCardManager().getLastDiscardedCard();
     }
 
-    private void stopGame(IUnoPlayer winner)
+    public void stopGame(IUnoPlayer winner)
     {
-        if (!isGameRunning())
-            throw new UnoException("Failed to stop game, game is not running");
-
         if (onPlayerWinHandler != null)
             onPlayerWinHandler.Handle(winner);
 

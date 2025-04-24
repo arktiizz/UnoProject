@@ -41,7 +41,7 @@ public class UnoCardManager
             recycleDiscardPile();
         }
 
-        return DrawPile.removeLast();
+        return DrawPile.remove(DrawPile.size() - 1);
     }
 
     public ArrayList<IUnoCard> drawCards(int numCardsToDraw)
@@ -91,7 +91,7 @@ public class UnoCardManager
 
     public void discardCard(IUnoCard card)
     {
-        DiscardPile.addLast(card);
+        DiscardPile.add(card);;
     }
 
     public ArrayList<IUnoCard> getDiscardPile() {
