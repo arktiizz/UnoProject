@@ -23,6 +23,8 @@ public class ServerApplication
         game.addPlayer(player1);
         game.addPlayer(player2);
 
+
+
         game.setPlayerDrawCardHandler((player, card) -> {
             System.out.println("Player draw card : " + card);
         });

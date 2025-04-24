@@ -97,4 +97,8 @@ public class UnoCardManager
     public ArrayList<IUnoCard> getDiscardPile() {
         return DiscardPile;
     }
+
+    public ArrayList<IUnoCard> getDrawPile() {
+        return DrawPile;
+    }
 }
