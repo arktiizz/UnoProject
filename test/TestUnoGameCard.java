@@ -1,6 +1,7 @@
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import uno.api.IUnoCard;
+import uno.api.IllegalMoveException;
 import uno.api.UnoException;
 import uno.implementation.*;
 
@@ -52,7 +53,7 @@ public class TestUnoGameCard {
             cardManager.addCard(new UnoNumberCard(5, "Blue"));
             cardManager.addCard(new UnoNumberCard(0, "Green"));
 
-            game.startGame();
+            game.startGame(alice);
 
         }
 
@@ -139,7 +140,7 @@ public class TestUnoGameCard {
             game.playerDiscardCard(alice,new UnoNumberCard(2, "Green"));
             //Alice pioche
             //Vérifier catch et Alice possède 2 cartes
-            assertThrows(UnoException.class, () -> {game.playerDrawCard(alice);});
+            assertThrows(IllegalMoveException.class, () -> {game.playerDrawCard(alice);});
             assertEquals(2, alice.getHand().size());
             //Vérifier carte de la pioche toujours le 6 Jaune
             assertEquals(new UnoNumberCard(6, "Jaune"), cardManager.drawCard());
