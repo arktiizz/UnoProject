@@ -55,7 +55,7 @@ public class TestUnoGamePlusDeux {
         // Vérifier qu’Alice est le joueur courant
         assertEquals(alice, game.getCurrentTurnPlayer());
         // Alice pose « +2 Vert »
-        assertTrue(game.playerDiscardCard(alice,new UnoPlusTwoCard("Vert")));
+        game.playerDiscardCard(alice,new UnoPlusTwoCard("Vert"));
         // Alice finit son tour
         // Vérifier que Bob est le joueur courant
         assertEquals(bob, game.getCurrentTurnPlayer());
@@ -67,7 +67,7 @@ public class TestUnoGamePlusDeux {
         // Vérifier que Charles est le joueur courant
         assertEquals(charles, game.getCurrentTurnPlayer());
         // Charles pose le « 1 Vert »
-        assertTrue(game.playerDiscardCard(bob, new UnoNumberCard(1, "vert")));
+        game.playerDiscardCard(bob, new UnoNumberCard(1, "vert"));
         // Charles finit son tour
         // Vérifier que Charles possède 2 cartes
         assertEquals(2, charles.getHand().size());

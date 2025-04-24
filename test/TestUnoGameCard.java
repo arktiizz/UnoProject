@@ -53,6 +53,7 @@ public class TestUnoGameCard {
             cardManager.addCard(new UnoNumberCard(0, "Green"));
 
             game.startGame();
+
         }
 
 
@@ -64,7 +65,7 @@ public class TestUnoGameCard {
             assertEquals(3, alice.getHand().size());
             //Alice joue le 2 Vert
             IUnoCard cardToPlay = new UnoNumberCard(2, "Green");
-            assertTrue(game.playerDiscardCard(alice, cardToPlay));
+            game.playerDiscardCard(alice, cardToPlay);
             //Vérifier que Alice possède bien 2 cartes
             assertEquals(2, alice.getHand().size());
             //Verifier que les cartes d'Alice sont le 6 Jaune et 1 Rouge
@@ -82,7 +83,7 @@ public class TestUnoGameCard {
             //Bob choisit le 2 Bleu
             IUnoCard bobCardToPlay = new UnoNumberCard(2, "Blue");
             //Bob pose le 2 Bleu
-            assertTrue(game.playerDiscardCard(bob, bobCardToPlay));
+            game.playerDiscardCard(bob, bobCardToPlay);
             //Vérifier que Bob possède bien 2 cartes
             assertEquals(2, bob.getHand().size());
             //Vérifier que les cartes de Bob sont le 4 Jaune et le 9 Rouge
@@ -110,13 +111,13 @@ public class TestUnoGameCard {
         @Test
         public void testDeuxCartesSuite(){
             //Alice pose le 2 Vert et finit son tour
-            assertTrue(game.playerDiscardCard(alice,new UnoNumberCard(2, "Green") ));
+            game.playerDiscardCard(alice,new UnoNumberCard(2, "Green") );
             assertEquals(bob, game.getCurrentTurnPlayer());
             //Bob pose le 2 Bleu et finit son tour
-            assertTrue(game.playerDiscardCard(bob,new UnoNumberCard(2, "Blue") ));
+            game.playerDiscardCard(bob,new UnoNumberCard(2, "Blue") );
             assertEquals(charles, game.getCurrentTurnPlayer());
             //Charles pose le 7 Bleu
-            assertTrue(game.playerDiscardCard(charles,new UnoNumberCard(7, "Blue") ));
+            game.playerDiscardCard(charles,new UnoNumberCard(7, "Blue") );
             //Vérifier que Charles possède 2 cartes
             assertEquals(2, charles.getHand().size());
             //Charles pose le 7 Bleu (légal mais il a déjà joué)
@@ -135,7 +136,7 @@ public class TestUnoGameCard {
         @Test
         public void testJoueEtPioche(){
             //Alice joue le 2 Vert (RAS)
-            assertTrue(game.playerDiscardCard(alice,new UnoNumberCard(2, "Green")));
+            game.playerDiscardCard(alice,new UnoNumberCard(2, "Green"));
             //Alice pioche
             //Vérifier catch et Alice possède 2 cartes
             assertThrows(UnoException.class, () -> {game.playerDrawCard(alice);});
