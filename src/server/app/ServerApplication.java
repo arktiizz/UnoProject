@@ -76,6 +76,6 @@ public class ServerApplication
             System.out.println("Player wins!");
         });
 
-        game.startGame();
+        game.startGame(player1);
     }
 }

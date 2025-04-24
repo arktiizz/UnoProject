@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 public class UnoPlayer implements IUnoPlayer
 {
-    private ArrayList<IUnoCard> hand;
+    private final ArrayList<IUnoCard> hand;
 
     public UnoPlayer()
     {

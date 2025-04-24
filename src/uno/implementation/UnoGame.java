@@ -138,10 +138,16 @@ public class UnoGame
             drawCard(player);
             drawCard(player);
         }
+
+        if (onPlayerTurnBeginHandler != null)
+            onPlayerTurnBeginHandler.Handle(getCurrentTurnPlayer());
     }
     
-    public void startGame() throws UnoException
+    public void startGame(IUnoPlayer startingPlayer) throws UnoException
     {
+        if (startingPlayer == null || !players.contains(startingPlayer))
+            throw new IllegalArgumentException("Starting player is invalid");
+
         if (isGameRunning())
             throw new UnoException("Failed to start game, game is already running");
 
@@ -155,7 +161,10 @@ public class UnoGame
         }
 
     	gameRunning = true;
-        nextPlayer();
+
+        currentPlayer = players.indexOf(startingPlayer);
+
+        turnStart(getCurrentTurnPlayer());
     }
 
     public void nextPlayer()
@@ -169,9 +178,6 @@ public class UnoGame
         currentPlayer = (currentPlayer + 1) % players.size();
 
         turnStart(getCurrentTurnPlayer());
-
-        if (onPlayerTurnBeginHandler != null)
-            onPlayerTurnBeginHandler.Handle(getCurrentTurnPlayer());
     }
 
     public void drawCard(IUnoPlayer player)
