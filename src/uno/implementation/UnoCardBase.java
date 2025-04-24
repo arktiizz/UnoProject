@@ -37,4 +37,9 @@ public abstract class UnoCardBase implements IUnoCard
     public int hashCode() {
         return Objects.hash(cardName, cardColor);
     }
+
+    @Override
+    public String toString() {
+        return "Card{" + cardName + "; " + cardColor + '}';
+    }
 }

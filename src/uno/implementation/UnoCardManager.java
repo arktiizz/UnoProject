@@ -82,7 +82,7 @@ public class UnoCardManager
         Collections.shuffle(DrawPile);
     }
 
-    public IUnoCard getLastDiscaredCard()
+    public IUnoCard getLastDiscardedCard()
     {
         if (DiscardPile.isEmpty())
             return null;
