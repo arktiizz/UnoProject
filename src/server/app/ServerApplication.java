@@ -19,7 +19,7 @@ public class ServerApplication
         IUnoPlayer player2 = new UnoPlayer();
         IUnoPlayer curPlayer;
 
-        UnoGame game = new UnoGame();
+        UnoGame game = UnoGame.getInstance();
         game.addPlayer(player1);
         game.addPlayer(player2);
 
