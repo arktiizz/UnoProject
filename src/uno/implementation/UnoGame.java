@@ -10,6 +10,8 @@ import java.util.List;
 
 public class UnoGame
 {
+    private static UnoGame instance = null;
+
 	private final List<IUnoPlayer> players = new ArrayList<>();
     private final List<IUnoPlayer> playersHowSaidUno = new ArrayList<>();
     UnoCardManager cardManager = new UnoCardManager();
@@ -26,7 +28,7 @@ public class UnoGame
     private OnPlayerTurnBeginHandler onPlayerTurnBeginHandler;
     private OnPlayerTurnEndHandler onPlayerTurnEndHandler;
 
-    public UnoGame()
+    private UnoGame()
     {
     	// Init cards
         for (int i = 0; i <= 9; i++)
@@ -49,6 +51,13 @@ public class UnoGame
         cardManager.shuffleDrawPile();
     }
 
+    public static UnoGame getInstance()
+    {
+        if (instance == null)
+            instance = new UnoGame();
+        return instance;
+    }
+
     public void addPlayer(IUnoPlayer player) throws UnoException
     {
         if (isGameRunning())
@@ -57,7 +66,7 @@ public class UnoGame
         if (!players.contains(player))
             players.addLast(player);
     }
-    
+
     public IUnoPlayer getCurrentTurnPlayer() throws UnoException
     {
         if (players.isEmpty())
@@ -68,7 +77,7 @@ public class UnoGame
 
         return players.get(currentPlayer);
     }
-    
+
     // Return if the card is successfully discarded
     public void playerDiscardCard(IUnoPlayer player, IUnoCard card) throws UnoException, IllegalMoveException
     {
@@ -174,7 +183,7 @@ public class UnoGame
         if (onPlayerTurnBeginHandler != null)
             onPlayerTurnBeginHandler.Handle(getCurrentTurnPlayer());
     }
-    
+
     public void startGame(IUnoPlayer startingPlayer) throws UnoException
     {
         if (startingPlayer == null || !players.contains(startingPlayer))
@@ -183,7 +192,7 @@ public class UnoGame
         if (isGameRunning())
             throw new UnoException("Failed to start game, game is already running");
 
-    	if (players.size() < 2) 
+    	if (players.size() < 2)
     		throw new IllegalStateException("Failed to start game, too few players");
 
 
