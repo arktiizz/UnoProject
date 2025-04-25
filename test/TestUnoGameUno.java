@@ -13,6 +13,7 @@ public class TestUnoGameUno {
     private UnoPlayer alice;
     private UnoPlayer bob;
     private UnoPlayer charles;
+    private UnoCardManager cardManager;
 
     @BeforeEach
     public void init() {
@@ -26,25 +27,35 @@ public class TestUnoGameUno {
         game.addPlayer(bob);
         game.addPlayer(charles);
 
-        alice.addToHand(new UnoNumberCard(2, "Vert"));
-        alice.addToHand(new UnoNumberCard(6, "Jaune"));
-        alice.addToHand(new UnoNumberCard(1, "Rouge"));
-
-        bob.addToHand(new UnoNumberCard(2, "Bleu"));
-        bob.addToHand(new UnoNumberCard(4, "Jaune"));
-        bob.addToHand(new UnoNumberCard(9, "Rouge"));
-
-        charles.addToHand(new UnoNumberCard(9, "Bleu"));
-        charles.addToHand(new UnoNumberCard(7, "Bleu"));
-        charles.addToHand(new UnoNumberCard(0, "Bleu"));
+        alice.addToHand(new UnoNumberCard(2, "Green"));
+        alice.addToHand(new UnoNumberCard(6, "Yellow"));
 
 
-        UnoCardManager cardManager = new UnoCardManager();
-        cardManager.discardCard(new UnoNumberCard(8, "Vert"));
+        bob.addToHand(new UnoNumberCard(2, "Blue"));
+        bob.addToHand(new UnoNumberCard(4, "Yellow"));
+
+
+
+        charles.addToHand(new UnoNumberCard(9, "Blue"));
+        charles.addToHand(new UnoNumberCard(7, "Blue"));
+
+
+        game.startGame(alice);
+        game.getCardManager().getDrawPile().clear();
+
+        cardManager = game.getCardManager();
+        cardManager.addCard(new UnoNumberCard(6, "Yellow"));
+        cardManager.addCard(new UnoNumberCard(2, "Green"));
+        cardManager.addCard(new UnoNumberCard(5, "Red"));
+        cardManager.addCard(new UnoNumberCard(0, "Green"));
+        cardManager.addCard(new UnoNumberCard(3, "Blue"));
+
+        cardManager.discardCard(new UnoNumberCard(8, "Green")); // tas initial
+
     }
 
     @Test
-    public void unoBonMoment(){
+    public void testUnoAtTheRightTime(){
         //Vérifier qu'Alice a birn 2 cartes
         assertEquals(2,alice.getHand().size());
         //Alice pose le 2 Vert
@@ -56,7 +67,7 @@ public class TestUnoGameUno {
         //Vérifier que le joueur courant est Bob
     }
     @Test
-    public void oubliUno(){
+    public void testForgetSayUno(){
         //Alice pose le 2 Vert
         //Alice finit son tour => Catch
         //Punir alice
@@ -66,7 +77,7 @@ public class TestUnoGameUno {
     }
 
     @Test
-    public void unoMaisPasSonTour(){
+    public void testUnoButPassYourTurn(){
         //Vérifier Alice joueur courant
         //Bob dit Uno! => lance catch:
         //Punir Bob

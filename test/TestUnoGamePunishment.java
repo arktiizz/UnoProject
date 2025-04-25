@@ -8,7 +8,7 @@ import uno.implementation.UnoPlayer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class TestUnoGamePunition {
+public class TestUnoGamePunishment {
     private  UnoGame game;
     private UnoPlayer alice;
     private UnoPlayer bob;
@@ -51,7 +51,7 @@ public class TestUnoGamePunition {
     }
 
     @Test
-    public void punitionCoupIllegalJoueurCourant() {
+    public void testPunishmentHitIllegalPlayerCurrent() {
         //Vérifier que le joueur courant est bien Alice
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Alice pose le 6 Jaune (coup illégal)
@@ -69,7 +69,7 @@ public class TestUnoGamePunition {
     }
 
     @Test
-    public void actionMaisPasSonTour(){
+    public void testActionButPassYourTurn(){
         //Vérifier que le joueur courant est bien Alice
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Bob pioche mais ce n'est pas son tour, dans le catch :

@@ -5,11 +5,12 @@ import uno.implementation.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class TestUnoGamePasseTonTour {
+public class TestUnoGamePassYourTurn {
     private UnoGame game;
     private UnoPlayer alice;
     private UnoPlayer bob;
     private UnoPlayer charles;
+    private UnoCardManager cardManager;
 
     @BeforeEach
     public void init() {
@@ -23,31 +24,34 @@ public class TestUnoGamePasseTonTour {
         game.addPlayer(bob);
         game.addPlayer(charles);
 
-        //alice.addToHand(new UnoCardBase("Passe","Rouge"));
-        alice.addToHand(new UnoNumberCard(6, "Jaune"));
-        alice.addToHand(new UnoNumberCard(1, "Rouge"));
+        //alice.addToHand(new UnoCardBase("Red")); //Rouge passe
+        alice.addToHand(new UnoNumberCard(9, "Blue"));
+        alice.addToHand(new UnoNumberCard(4, "Yellow"));
 
-        bob.addToHand(new UnoNumberCard(2, "Bleu"));
-        bob.addToHand(new UnoNumberCard(4, "Jaune"));
-        bob.addToHand(new UnoNumberCard(9, "Rouge"));
+        bob.addToHand(new UnoNumberCard(6, "Yellow"));
+        bob.addToHand(new UnoNumberCard(6, "Green"));
+        bob.addToHand(new UnoNumberCard(7, "Blue"));
 
         charles.addToHand(new UnoNumberCard(9, "Bleu"));
-        charles.addToHand(new UnoNumberCard(7, "Bleu"));
-        charles.addToHand(new UnoNumberCard(0, "Bleu"));
+        //charles.addToHand(new UnoNumberCard("Green")); //Vert passe
+        charles.addToHand(new UnoNumberCard(1, "Red"));
 
 
-        UnoCardManager cardManager = new UnoCardManager();
-        //le tas
-        cardManager.discardCard(new UnoNumberCard(8, "Vert"));
-        //la pioche
-        cardManager.addCard(new UnoNumberCard(6, "Jaune"));
-        cardManager.addCard(new UnoNumberCard(4, "Rouge"));
-        cardManager.addCard(new UnoNumberCard(2, "Vert"));
-        cardManager.addCard(new UnoNumberCard(5, "Bleu"));
-        cardManager.addCard(new UnoNumberCard(0, "Vert"));
+        cardManager = game.getCardManager();
+        game.getCardManager().getDrawPile().clear();
+
+
+        // Initialisation de la pioche
+        cardManager.addCard(new UnoNumberCard(0, "Blue"));
+        cardManager.addCard(new UnoNumberCard(8, "Green"));
+        cardManager.addCard(new UnoNumberCard(2, "Green"));
+        cardManager.addCard(new UnoNumberCard(4, "Red"));
+        cardManager.addCard(new UnoNumberCard(2, "Green"));
+        cardManager.discardCard(new UnoNumberCard(9, "Red"));
+        game.startGame(alice);
     }
     @Test
-    public void coupsLegauxAvecPTT(){
+    public void testLegalBlowsVithPTT(){
         //Vérifier que Alice est bien le joueur courant
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Alice pose le « Passe ton tout rouge »
@@ -66,7 +70,7 @@ public class TestUnoGamePasseTonTour {
     }
 
     @Test
-    public void illegalPTTSurCarteSimple(){
+    public void testIllegalPTTOnSingleCard(){
         //Vérifier que Alice est bien le joueur courant
         //Alice pose le 9 bleu
         //Alice finit son tour
