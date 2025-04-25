@@ -171,6 +171,7 @@ public class UnoGame
     {
         drawCard(player);
         drawCard(player);
+
         if (skipTurn && player.equals(getCurrentTurnPlayer()))
             nextPlayer();
     }
@@ -255,7 +256,7 @@ public class UnoGame
         doesLastCardEffectApplied = false;
         players.clear();
         playersHowSaidUno.clear();
-        cardManager = new UnoCardManager();
+        cardManager.reset();
     }
 
     public boolean isGameRunning()

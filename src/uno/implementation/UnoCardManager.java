@@ -58,6 +58,15 @@ public class UnoCardManager
         return cards;
     }
 
+    public void reset()
+    {
+        if (DiscardPile.isEmpty())
+            return;
+
+        DrawPile.addAll(DiscardPile);
+        DiscardPile.clear();
+        shuffleDrawPile();
+    }
 
     private void recycleDiscardPile()
     {
