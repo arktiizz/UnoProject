@@ -11,9 +11,12 @@ import java.util.List;
 public class UnoGame
 {
 	private final List<IUnoPlayer> players = new ArrayList<>();
+    private final List<IUnoPlayer> playersHowSaidUno = new ArrayList<>();
     UnoCardManager cardManager = new UnoCardManager();
     private int currentPlayer = 0;
     private boolean gameRunning = false;
+
+    private boolean doesLastCardEffectApplied = false;
 
     private boolean hasPlayerPlayedCard = false;
     private boolean hasPlayerDrawnCard = false;
@@ -80,6 +83,8 @@ public class UnoGame
 
         hasPlayerPlayedCard = true;
 
+        doesLastCardEffectApplied = false;
+
         //check if wins
         if (player.getHand().isEmpty())
             stopGame(player);
@@ -133,10 +138,21 @@ public class UnoGame
 
     private void turnStart(IUnoPlayer player)
     {
-        if (getLastDiscardedCard() instanceof UnoPlusTwoCard)
+        if (!doesLastCardEffectApplied)
         {
-            drawCard(player);
-            drawCard(player);
+            doesLastCardEffectApplied = true;
+
+            if (getLastDiscardedCard() instanceof UnoPlusTwoCard)
+            {
+                drawCard(player);
+                drawCard(player);
+            }
+
+            if (getLastDiscardedCard() instanceof UnoSkipCard)
+            {
+                nextPlayer();
+                return;
+            }
         }
 
         if (onPlayerTurnBeginHandler != null)
