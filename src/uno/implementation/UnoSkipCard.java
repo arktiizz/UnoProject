@@ -13,7 +13,7 @@ public class UnoSkipCard extends UnoCardBase
     @Override
     public boolean canCardBePlacedOver(IUnoCard card)
     {
-        return getCardColor().equals(card.getCardColor()) || getCardColor().equals(card.getCardColor());
+        return getCardName().equals(card.getCardName()) || getCardColor().equals(card.getCardColor());
     }
 
     @Override
