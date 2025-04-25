@@ -16,7 +16,8 @@ public class TestUnoGamePlusTwo {
 
     @BeforeEach
     public void init() {
-        game = new UnoGame();
+        game = UnoGame.getInstance();
+        game.reset();
         alice = new UnoPlayer();
         bob = new UnoPlayer();
         charles = new UnoPlayer();
@@ -25,17 +26,17 @@ public class TestUnoGamePlusTwo {
         game.addPlayer(bob);
         game.addPlayer(charles);
 
-        alice.addToHand(new UnoPlusTwoCard("Green"));
-        alice.addToHand(new UnoNumberCard(9, "Blue"));
-        alice.addToHand(new UnoNumberCard(4, "Yellow"));
+        alice.getPlayerHand().addToHand(new UnoPlusTwoCard("Green"));
+        alice.getPlayerHand().addToHand(new UnoNumberCard(9, "Blue"));
+        alice.getPlayerHand().addToHand(new UnoNumberCard(4, "Yellow"));
 
-        bob.addToHand(new UnoNumberCard(6, "Yellow"));
-        bob.addToHand(new UnoNumberCard(6, "Green"));
-        bob.addToHand(new UnoNumberCard(7, "Blue"));
+        bob.getPlayerHand().addToHand(new UnoNumberCard(6, "Yellow"));
+        bob.getPlayerHand().addToHand(new UnoNumberCard(6, "Green"));
+        bob.getPlayerHand().addToHand(new UnoNumberCard(7, "Blue"));
 
-        charles.addToHand(new UnoNumberCard(1, "Blue"));
-        charles.addToHand(new UnoPlusTwoCard("Green"));
-        charles.addToHand(new UnoNumberCard(1, "Green"));
+        charles.getPlayerHand().addToHand(new UnoNumberCard(1, "Blue"));
+        charles.getPlayerHand().addToHand(new UnoPlusTwoCard("Green"));
+        charles.getPlayerHand().addToHand(new UnoNumberCard(1, "Green"));
 
 
         cardManager = game.getCardManager();
@@ -57,26 +58,26 @@ public class TestUnoGamePlusTwo {
         // Vérifier qu’Alice est le joueur courant
         assertEquals(alice, game.getCurrentTurnPlayer());
         // Alice pose « +2 Vert »
-        game.playerDiscardCard(alice,new UnoPlusTwoCard("Green"));
+        alice.discardCard(new UnoPlusTwoCard("Green"));
         // Alice finit son tour
-        game.playerEndTurn(alice);
+        alice.endTurn();
         // Vérifier que Bob est le joueur courant
         assertEquals(bob, game.getCurrentTurnPlayer());
         // Vérifier que Bob possède 3 cartes
         //assertEquals(3, bob.getHand().size());
         // Vérifier que Bob possède 5 cartes
-        assertEquals(5, bob.getHand().size());
+        assertEquals(5, bob.getPlayerHand().getHand().size());
         //ON PART DU PRINCIPE QUE SI IL REÇOIT UN PLUS 2 => SOIT IL PIOCHE SOIT IL JOUE S'IL LE PEUT/VEUT
-        game.playerDrawCard(bob);
-        game.playerEndTurn(bob);
+        bob.drawCard();
+        bob.endTurn();
         // Vérifier que Charles est le joueur courant
         assertEquals(charles, game.getCurrentTurnPlayer());
         // Charles pose le « 1 Vert »
-        game.playerDiscardCard(charles, new UnoNumberCard(1, "Green"));
+        charles.discardCard(new UnoNumberCard(1, "Green"));
         // Charles finit son tour
-        game.playerEndTurn(charles);
+        charles.endTurn();
         // Vérifier que Charles possède 2 cartes
-        assertEquals(2, charles.getHand().size());
+        assertEquals(2, charles.getPlayerHand().getHand().size());
     }
 /* PAS DE CUMUL DANS NOTRE JEU MAIS VOICI LES TESTS QUI AURAIENT ÉTÉ IMPLÉMANTÉS, DE PLUS ON PART DU PRINCIPE
 QUE SI LE JOUEUR REÇOIT UN +2, IL PIOCHE 2 CARTES MAIS PEUT SURENCHÉRIR AVEC UN +2 S'IL EN A UN

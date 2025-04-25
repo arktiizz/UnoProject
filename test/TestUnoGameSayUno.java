@@ -14,7 +14,8 @@ public class TestUnoGameSayUno {
 
     @BeforeEach
     public void init() {
-        game = new UnoGame();
+        game = UnoGame.getInstance();
+        game.reset();
 
         alice = new UnoPlayer();
         bob = new UnoPlayer();
@@ -24,17 +25,17 @@ public class TestUnoGameSayUno {
         game.addPlayer(bob);
         game.addPlayer(charles);
 
-        alice.addToHand(new UnoNumberCard(2, "Green"));
-        alice.addToHand(new UnoNumberCard(6, "Yellow"));
+        alice.getPlayerHand().addToHand(new UnoNumberCard(2, "Green"));
+        alice.getPlayerHand().addToHand(new UnoNumberCard(6, "Yellow"));
 
 
-        bob.addToHand(new UnoNumberCard(2, "Blue"));
-        bob.addToHand(new UnoNumberCard(4, "Yellow"));
+        bob.getPlayerHand().addToHand(new UnoNumberCard(2, "Blue"));
+        bob.getPlayerHand().addToHand(new UnoNumberCard(4, "Yellow"));
 
 
 
-        charles.addToHand(new UnoNumberCard(9, "Blue"));
-        charles.addToHand(new UnoNumberCard(7, "Blue"));
+        charles.getPlayerHand().addToHand(new UnoNumberCard(9, "Blue"));
+        charles.getPlayerHand().addToHand(new UnoNumberCard(7, "Blue"));
 
 
         game.startGame(alice);
@@ -54,15 +55,15 @@ public class TestUnoGameSayUno {
     @Test
     public void testUnoAtTheRightTime(){
         //Vérifier qu'Alice a birn 2 cartes
-        assertEquals(2,alice.getHand().size());
+        assertEquals(2,alice.getPlayerHand().getHand().size());
         //Alice pose le 2 Vert
-        game.playerDiscardCard(alice,new UnoNumberCard(2,"Green"));
+        alice.discardCard(new UnoNumberCard(2,"Green"));
         //Alice dit Uno !
-        game.playerSayUno(alice);
+        alice.sayUno();
         //Alice finit son tour
-        game.playerEndTurn(alice);
+        alice.endTurn();
         //Vérifier qu'Alice n'a plus qu'une seule carte
-        assertEquals(1,alice.getHand().size());
+        assertEquals(1,alice.getPlayerHand().getHand().size());
         //Vérifier que la carte au sommet du tas est le 2 Vert
         assertEquals(new UnoNumberCard(2,"Green"),game.getLastDiscardedCard());
         //Vérifier que le joueur courant est Bob
@@ -71,20 +72,20 @@ public class TestUnoGameSayUno {
     @Test
     public void testForgetSayUno(){
         //Alice pose le 2 Vert
-        game.playerDiscardCard(alice,new UnoNumberCard(2,"Green"));
+        alice.discardCard(new UnoNumberCard(2,"Green"));
         // NOUS ON PART DU PRINCIPE QU'ON PEUT DIRE UNO QUAND ON VEUT TANT QU'ELLE A ENCORE SA DERNIÈRE CARTE
-        game.playerEndTurn(alice);
+        alice.endTurn();
         //Vérifier que la carte au sommet du tas est le 2 Vert
         assertEquals(new UnoNumberCard(2,"Green"),game.getLastDiscardedCard());
         //on fait jouer les autres joueurs pour que ce soit à nouveau à Alice de jouer
-        game.playerDrawCard(bob);
-        game.playerEndTurn(bob);
-        game.playerDrawCard(charles);
-        game.playerEndTurn(charles);
+        bob.drawCard();
+        bob.endTurn();
+        charles.drawCard();
+        charles.endTurn();
         //Alice joue => Exception car elle joue sa dernière carte sans avoir dit UNO !
-        assertThrows(IllegalMoveException.class, () -> {game.playerDiscardCard(alice, new UnoNumberCard(6,"Yellow"));});
-        //Vérifier que le joueur courant est quand même Alice
-        assertEquals(alice,game.getCurrentTurnPlayer());
+        assertThrows(IllegalMoveException.class, () -> {alice.discardCard(new UnoNumberCard(6,"Yellow"));});
+        //Vérifier que le joueur courant est donc bob
+        assertEquals(bob,game.getCurrentTurnPlayer());
     }
 
     @Test
@@ -92,7 +93,7 @@ public class TestUnoGameSayUno {
         //Vérifier Alice joueur courant
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Bob dit Uno! => lance catch:
-        assertThrows(IllegalMoveException.class, () -> {game.playerSayUno(bob);});
+        assertThrows(IllegalMoveException.class, () -> {bob.sayUno();});
         //Vérifier qu'Alice est toujours le joueur courant
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Vérifier que la carte au sommet du tas est le 8 Vert
