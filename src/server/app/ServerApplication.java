@@ -14,7 +14,6 @@ public class ServerApplication
     {
         Scanner scanner = new Scanner(System.in);
 
-
         IUnoPlayer player1 = new UnoPlayer();
         IUnoPlayer player2 = new UnoPlayer();
         IUnoPlayer curPlayer;
@@ -22,8 +21,6 @@ public class ServerApplication
         UnoGame game = UnoGame.getInstance();
         game.addPlayer(player1);
         game.addPlayer(player2);
-
-
 
         game.setPlayerDrawCardHandler((player, card) -> {
             System.out.println("Player draw card : " + card);

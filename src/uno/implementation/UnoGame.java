@@ -245,6 +245,17 @@ public class UnoGame
         gameRunning = false;
     }
 
+    public void reset()
+    {
+        gameRunning = false;
+        hasPlayerPlayedCard = false;
+        hasPlayerDrawnCard = false;
+        doesLastCardEffectApplied = false;
+        players.clear();
+        playersHowSaidUno.clear();
+        cardManager = new UnoCardManager();
+    }
+
     public boolean isGameRunning()
     {
         return gameRunning;
