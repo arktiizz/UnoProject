@@ -81,8 +81,10 @@ public class UnoGame
         if(hasPlayerPlayedCard)
             throw new IllegalMoveException("Player already discarded a card");
 
-        if (!player.removeFromHand(card))
-            return;
+        if (player.getHand().size() == 1 && !playersHowSaidUno.contains(player))
+            throw new IllegalMoveException("Player don't said uno before placing his last card");
+
+        player.removeFromHand(card)
 
         cardManager.discardCard(card);
 
@@ -108,6 +110,18 @@ public class UnoGame
 
         hasPlayerDrawnCard = true;
         drawCard(player);
+    }
+
+    public void playerSayUno(IUnoPlayer player)
+    {
+        if (player == null)
+            throw new IllegalArgumentException("Failed to player draw card, player is null");
+
+        if (player.getHand().size() > 1)
+            throw new IllegalMoveException("Uno said with more than 1 card in the player hand");
+
+        if (!playersHowSaidUno.contains(player))
+            playersHowSaidUno.add(player);
     }
 
     public void playerEndTurn(IUnoPlayer player) throws IllegalMoveException
@@ -203,6 +217,9 @@ public class UnoGame
         if (drawnCard != null)
         {
             player.addToHand(drawnCard);
+
+            playersHowSaidUno.remove(player);
+
             if (playerDrawCardHandler != null)
                 playerDrawCardHandler.Handle(player, drawnCard);
         }
