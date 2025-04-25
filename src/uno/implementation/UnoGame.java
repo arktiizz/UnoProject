@@ -180,7 +180,8 @@ public class UnoGame
         if (!doesLastCardEffectApplied)
         {
             doesLastCardEffectApplied = true;
-            getLastDiscardedCard().applyEffect(player);
+            if(getLastDiscardedCard() != null)
+                getLastDiscardedCard().applyEffect(player);
         }
 
         if (onPlayerTurnBeginHandler != null)
@@ -197,8 +198,6 @@ public class UnoGame
 
     	if (players.size() < 2)
     		throw new IllegalStateException("Failed to start game, too few players");
-
-
 
     	gameRunning = true;
 
