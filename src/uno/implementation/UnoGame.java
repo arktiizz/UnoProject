@@ -41,6 +41,11 @@ public class UnoGame
         cardManager.addCard(new UnoPlusTwoCard("Red"));
         cardManager.addCard(new UnoPlusTwoCard("Yellow"));
 
+        cardManager.addCard(new UnoSkipCard("Blue"));
+        cardManager.addCard(new UnoSkipCard("Green"));
+        cardManager.addCard(new UnoSkipCard("Red"));
+        cardManager.addCard(new UnoSkipCard("Yellow"));
+
         cardManager.shuffleDrawPile();
     }
 
@@ -125,15 +130,12 @@ public class UnoGame
         if (lastCard == null)
             return true;
 
-        if (card instanceof UnoNumberCard || card instanceof UnoPlusTwoCard)
-        {
-            return lastCard.getCardName().equals(card.getCardName()) ||
+       // Special case
+
+        // General case
+        return lastCard.getCardName().equals(card.getCardName()) ||
                     lastCard.getCardColor().equals(card.getCardColor());
-        }
 
-        // Other rules here
-
-        return false;
     }
 
     private void turnStart(IUnoPlayer player)
