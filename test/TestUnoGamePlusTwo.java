@@ -68,9 +68,7 @@ public class TestUnoGamePlusTwo {
         assertEquals(5, bob.getHand().size());
         //ON PART DU PRINCIPE QUE SI IL REÇOIT UN PLUS 2 => SOIT IL PIOCHE SOIT IL JOUE S'IL LE PEUT/VEUT
         game.playerDrawCard(bob);
-        System.out.println(""+charles.getHand().size());
         game.playerEndTurn(bob);
-        System.out.println(""+charles.getHand().size());
         // Vérifier que Charles est le joueur courant
         assertEquals(charles, game.getCurrentTurnPlayer());
         // Charles pose le « 1 Vert »
