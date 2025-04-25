@@ -4,12 +4,9 @@ import java.util.ArrayList;
 
 public interface IUnoPlayer
 {
-    void addToHand(IUnoCard card);
-
-    ArrayList<IUnoCard> getHand();
-
-    IUnoCard removeFromHand(int index);
-
-    boolean removeFromHand(IUnoCard card);
-
+    public void sayUno();
+    public void discardCard(IUnoCard card);
+    public void drawCard();
+    public void endTurn();
+    public IUnoPlayerHand getPlayerHand();
 }

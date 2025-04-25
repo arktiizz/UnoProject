@@ -2,40 +2,40 @@ package uno.implementation;
 
 import uno.api.IUnoCard;
 import uno.api.IUnoPlayer;
+import uno.api.IUnoPlayerHand;
 
 import java.util.ArrayList;
 
 public class UnoPlayer implements IUnoPlayer
 {
-    private final ArrayList<IUnoCard> hand;
+    private PlayerHand hand;
 
-    public UnoPlayer()
-    {
-        hand = new ArrayList<>();
-    }
-
+    public UnoPlayer() { hand = new PlayerHand(); }
 
     @Override
-    public void addToHand(IUnoCard card)
-    {
-        hand.add(card);
-    }
+    public IUnoPlayerHand getPlayerHand() { return hand; }
 
     @Override
-    public ArrayList<IUnoCard> getHand()
+    public void sayUno()
     {
-        return hand;
+        UnoGame.getInstance().playerSayUno(this);
     }
 
     @Override
-    public IUnoCard removeFromHand(int index) {
-        return hand.remove(index);
+    public void discardCard(IUnoCard card)
+    {
+        UnoGame.getInstance().playerDiscardCard(this, card);
     }
 
     @Override
-    public boolean removeFromHand(IUnoCard card)
+    public void drawCard()
     {
+        UnoGame.getInstance().playerDrawCard(this);
+    }
 
-        return hand.remove(card);
+    @Override
+    public void endTurn()
+    {
+        UnoGame.getInstance().playerEndTurn(this);
     }
 }

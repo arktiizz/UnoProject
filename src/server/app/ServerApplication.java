@@ -16,7 +16,6 @@ public class ServerApplication
 
         IUnoPlayer player1 = new UnoPlayer();
         IUnoPlayer player2 = new UnoPlayer();
-        IUnoPlayer curPlayer;
 
         UnoGame game = UnoGame.getInstance();
         game.addPlayer(player1);
@@ -33,25 +32,25 @@ public class ServerApplication
                 {
                     if (game.getLastDiscardedCard() != null)
                         System.out.println("Last placed card : " + game.getLastDiscardedCard());
-                    System.out.println("Player cards : " + player.getHand());
+                    System.out.println("Player cards : " + player.getPlayerHand().getHand());
                     System.out.println("Enter 1 to discard card, 2 to draw card or 3 to end turn");
                     int input = scanner.nextInt();
 
                     switch (input)
                     {
                         case 1:
-                            System.out.println("Enter the card index (from 1 to " + player.getHand().size() + ")");
+                            System.out.println("Enter the card index (from 1 to " + player.getPlayerHand().getHand().size() + ")");
                             int idx = scanner.nextInt();
-                            if (idx > 0 && idx <= player.getHand().size())
-                                game.playerDiscardCard(player, player.getHand().get(idx - 1));
+                            if (idx > 0 && idx <= player.getPlayerHand().getHand().size())
+                                player.discardCard(player.getPlayerHand().getHand().get(idx - 1));
                             else
                                 System.out.println("Invalid card index");
                             break;
                         case 2:
-                            game.playerDrawCard(player);
+                            player.drawCard();
                             break;
                         case 3:
-                            game.playerEndTurn(player);
+                            player.endTurn();
                             break;
                         default:
                             System.out.println("Invalid action");
@@ -61,9 +60,6 @@ public class ServerApplication
             catch (IllegalMoveException e)
             {
                 System.out.println("Illegal move : " + e.getMessage());
-                game.drawCard(player);
-                game.drawCard(player);
-                game.nextPlayer();
             }
         });
 

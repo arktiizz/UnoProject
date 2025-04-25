@@ -1,10 +1,6 @@
 package uno.implementation;
 
-import uno.api.IUnoCard;
-import uno.api.IUnoPlayer;
-import uno.api.IllegalMoveException;
-import uno.api.UnoException;
-
+import uno.api.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -82,18 +78,29 @@ public class UnoGame
     public void playerDiscardCard(IUnoPlayer player, IUnoCard card) throws UnoException, IllegalMoveException
     {
         if (player != getCurrentTurnPlayer())
+        {
+            punishPlayer(player, false);
             throw new IllegalMoveException("Can't perform actions, player is not the current player");
+        }
 
         if (!canCardBeDiscarded(card))
+        {
+            punishPlayer(player, true);
             throw new IllegalMoveException("Can't place this card");
+        }
 
         if(hasPlayerPlayedCard)
+        {
+            punishPlayer(player, true);
             throw new IllegalMoveException("Player already discarded a card");
+        }
 
-        if (player.getHand().size() == 1 && !playersHowSaidUno.contains(player))
+        if (player.getPlayerHand().getHand().size() == 1 && !playersHowSaidUno.contains(player))
+        {
+            punishPlayer(player, false);
             throw new IllegalMoveException("Player don't said uno before placing his last card");
-
-        player.removeFromHand(card);
+        }
+        player.getPlayerHand().removeFromHand(card);
 
         cardManager.discardCard(card);
 
@@ -102,7 +109,7 @@ public class UnoGame
         doesLastCardEffectApplied = false;
 
         //check if wins
-        if (player.getHand().isEmpty())
+        if (player.getPlayerHand().getHand().isEmpty())
             stopGame(player);
     }
 
@@ -112,10 +119,16 @@ public class UnoGame
             throw new IllegalArgumentException("Failed to player draw card, player is null");
 
         if (!player.equals(getCurrentTurnPlayer()))
+        {
+            punishPlayer(player, false);
             throw new IllegalMoveException("Can't perform actions, player is not the current player");
+        }
 
         if (hasPlayerDrawnCard || hasPlayerPlayedCard)
+        {
+            punishPlayer(player, false);
             throw new IllegalMoveException("Player already played this turn");
+        }
 
         hasPlayerDrawnCard = true;
         drawCard(player);
@@ -126,8 +139,11 @@ public class UnoGame
         if (player == null)
             throw new IllegalArgumentException("Failed to player draw card, player is null");
 
-        if (player.getHand().size() > 1)
+        if (player.getPlayerHand().getHand().size() > 1)
+        {
+            punishPlayer(player, false);
             throw new IllegalMoveException("Uno said with more than 1 card in the player hand");
+        }
 
         if (!playersHowSaidUno.contains(player))
             playersHowSaidUno.add(player);
@@ -139,11 +155,15 @@ public class UnoGame
             throw new IllegalArgumentException("Failed to player draw card, player is null");
 
         if (player != getCurrentTurnPlayer())
+        {
+            punishPlayer(player, false);
             throw new IllegalMoveException("Can't perform actions, player is not the current player");
-
+        }
         if (!hasPlayerDrawnCard && !hasPlayerPlayedCard)
+        {
+            punishPlayer(player, true);
             throw new IllegalMoveException("Can't end the turn, the player doesn't do actions");
-
+        }
         nextPlayer();
     }
 
@@ -159,6 +179,14 @@ public class UnoGame
         return lastCard.getCardName().equals(card.getCardName()) ||
                     lastCard.getCardColor().equals(card.getCardColor());
 
+    }
+
+    public void punishPlayer(IUnoPlayer player, boolean skipTurn)
+    {
+        drawCard(player);
+        drawCard(player);
+        if (skipTurn && player.equals(getCurrentTurnPlayer()))
+            nextPlayer();
     }
 
     private void turnStart(IUnoPlayer player)
@@ -225,7 +253,7 @@ public class UnoGame
         IUnoCard drawnCard = cardManager.drawCard();
         if (drawnCard != null)
         {
-            player.addToHand(drawnCard);
+            player.getPlayerHand().addToHand(drawnCard);
 
             playersHowSaidUno.remove(player);
 
