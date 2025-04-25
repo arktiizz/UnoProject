@@ -48,42 +48,42 @@ public class testUnoGamePunishment {
         cardManager.addCard(new UnoNumberCard(5, "Blue"));
         cardManager.addCard(new UnoNumberCard(0, "Green"));
 
-        cardManager.discardCard(new UnoNumberCard(8, "Green")); // tas initial
+        cardManager.discardCard(new UnoNumberCard(8, "Green")); // initial discard pile
 
     }
 
     @Test
     public void testPunishmentIllegalAlice(){
-        //Vérifier que le joueur courant est bien Alice
+        //Verify that the current player is Alice
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Alice pose le « 6 jaune » (coup illégal)
+        //Alice plays the "Yellow 6" (illegal move)
         assertThrows(IllegalMoveException.class, () -> {alice.discardCard(new UnoNumberCard(6,"Yellow"));});
-        //Dans le catch approprié :
-        //Punir Alice
-        //Vérifier que Bob est le joueur courant
+        //In the appropriate catch block:
+        //Punish Alice
+        //Verify that Bob is the current player
         assertEquals(bob,game.getCurrentTurnPlayer());
-        //Vérifier que Alice possède 5 cartes dont le « 6 jaune » et le « 4 rouge » (les  cartes de la pioche)
+        //Verify that Alice has 5 cards including the "Yellow 6" and the "Blue 5" (the drawn cards)
         assertEquals(5,alice.getPlayerHand().getHand().size());
         assertTrue(alice.getPlayerHand().getHand().contains(new UnoNumberCard(6,"Yellow")));
         assertTrue(alice.getPlayerHand().getHand().contains(new UnoNumberCard(5,"Blue")));
-        //Vérifier que la prochaine carte de la pioche est le « 2 vert »
+        //Verify that the next card from the draw pile is the "Green 2"
         assertEquals(new UnoNumberCard(2,"Green"),cardManager.drawCard());
     }
 
     public void testIllegalActionBob(){
-        //Vérifier que le joueur courant est bien Alice
+        //Verify that the current player is Alice
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Bob pioche (ce n’est pas son tour)
+        //Bob draws a card (not his turn)
         assertThrows(IllegalMoveException.class, () -> {bob.drawCard();});
-        //Dans le catch approprié :
-        //Punir Bob
+        //In the appropriate catch block:
+        //Punish Bob
         assertEquals(5,bob.getPlayerHand().getHand().size());
-        //Vérifier que Alice est toujours le joueur courant
+        //Verify that Alice is still the current player
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Vérifier que Bob possède 5 cartes dont le « 6 jaune » et le « 4 rouge » (les 2 cartes de la pioche)
+        //Verify that Bob has 5 cards including the "Yellow 6" and the "Blue 5" (the 2 drawn cards)
         assertTrue(bob.getPlayerHand().getHand().contains(new UnoNumberCard(6,"Yellow")));
         assertTrue(bob.getPlayerHand().getHand().contains(new UnoNumberCard(5,"Blue")));
-        //Vérifier que la prochaine carte de la pioche est le « 2 vert »
+        //Verify that the next card from the draw pile is the "Green 2"
         assertEquals(new UnoNumberCard(2,"Green"),cardManager.drawCard());
     }
 }

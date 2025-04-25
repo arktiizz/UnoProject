@@ -48,55 +48,55 @@ public class TestUnoGameSayUno {
         cardManager.addCard(new UnoNumberCard(0, "Green"));
         cardManager.addCard(new UnoNumberCard(3, "Blue"));
 
-        cardManager.discardCard(new UnoNumberCard(8, "Green")); // tas initial
+        cardManager.discardCard(new UnoNumberCard(8, "Green")); // initial discard pile
 
     }
 
     @Test
     public void testUnoAtTheRightTime(){
-        //Vérifier qu'Alice a birn 2 cartes
+        //Verify that Alice has indeed 2 cards
         assertEquals(2,alice.getPlayerHand().getHand().size());
-        //Alice pose le 2 Vert
+        //Alice plays the Green 2
         alice.discardCard(new UnoNumberCard(2,"Green"));
-        //Alice dit Uno !
+        //Alice says Uno!
         alice.sayUno();
-        //Alice finit son tour
+        //Alice ends her turn
         alice.endTurn();
-        //Vérifier qu'Alice n'a plus qu'une seule carte
+        //Verify that Alice now has only one card left
         assertEquals(1,alice.getPlayerHand().getHand().size());
-        //Vérifier que la carte au sommet du tas est le 2 Vert
+        //Verify that the top card of the discard pile is the Green 2
         assertEquals(new UnoNumberCard(2,"Green"),game.getLastDiscardedCard());
-        //Vérifier que le joueur courant est Bob
+        //Verify that the current player is Bob
         assertEquals(bob,game.getCurrentTurnPlayer());
     }
     @Test
     public void testForgetSayUno(){
-        //Alice pose le 2 Vert
+        //Alice plays the Green 2
         alice.discardCard(new UnoNumberCard(2,"Green"));
-        // NOUS ON PART DU PRINCIPE QU'ON PEUT DIRE UNO QUAND ON VEUT TANT QU'ELLE A ENCORE SA DERNIÈRE CARTE
+        // WE ASSUME THAT WE CAN SAY UNO WHENEVER WE WANT AS LONG AS SHE STILL HAS HER LAST CARD
         alice.endTurn();
-        //Vérifier que la carte au sommet du tas est le 2 Vert
+        //Verify that the top card of the discard pile is the Green 2
         assertEquals(new UnoNumberCard(2,"Green"),game.getLastDiscardedCard());
-        //on fait jouer les autres joueurs pour que ce soit à nouveau à Alice de jouer
+        //Make the other players play so it's Alice's turn again
         bob.drawCard();
         bob.endTurn();
         charles.drawCard();
         charles.endTurn();
-        //Alice joue => Exception car elle joue sa dernière carte sans avoir dit UNO !
+        //Alice plays => Exception because she plays her last card without saying UNO!
         assertThrows(IllegalMoveException.class, () -> {alice.discardCard(new UnoNumberCard(6,"Yellow"));});
-        //Vérifier que le joueur courant est donc bob
+        //Verify that the current player is therefore Bob
         assertEquals(bob,game.getCurrentTurnPlayer());
     }
 
     @Test
     public void testUnoButPassYourTurn(){
-        //Vérifier Alice joueur courant
+        //Verify Alice current player
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Bob dit Uno! => lance catch:
+        //Bob says Uno! => throws catch:
         assertThrows(IllegalMoveException.class, () -> {bob.sayUno();});
-        //Vérifier qu'Alice est toujours le joueur courant
+        //Verify that Alice is still the current player
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Vérifier que la carte au sommet du tas est le 8 Vert
+        //Verify that the top card of the discard pile is the Green 8
         assertEquals(new UnoNumberCard(8,"Green"),game.getLastDiscardedCard());
     }
 }

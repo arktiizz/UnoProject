@@ -25,7 +25,7 @@ public class TestUnoGameSkipCard {
         game.addPlayer(bob);
         game.addPlayer(charles);
 
-        alice.getPlayerHand().addToHand(new UnoSkipCard("Red")); //Rouge passe
+        alice.getPlayerHand().addToHand(new UnoSkipCard("Red")); //Red Skip
         alice.getPlayerHand().addToHand(new UnoNumberCard(9, "Blue"));
         alice.getPlayerHand().addToHand(new UnoNumberCard(4, "Yellow"));
 
@@ -33,8 +33,8 @@ public class TestUnoGameSkipCard {
         bob.getPlayerHand().addToHand(new UnoNumberCard(6, "Green"));
         bob.getPlayerHand().addToHand(new UnoNumberCard(7, "Blue"));
 
-        charles.getPlayerHand().addToHand(new UnoNumberCard(9, "Bleu"));
-        charles.getPlayerHand().addToHand(new UnoSkipCard("Green")); //Vert passe
+        charles.getPlayerHand().addToHand(new UnoNumberCard(9, "Blue"));
+        charles.getPlayerHand().addToHand(new UnoSkipCard("Green")); //Green Skip
         charles.getPlayerHand().addToHand(new UnoNumberCard(1, "Red"));
 
 
@@ -42,7 +42,7 @@ public class TestUnoGameSkipCard {
         game.getCardManager().getDrawPile().clear();
 
 
-        // Initialisation de la pioche
+        // Draw pile initialization
         cardManager.addCard(new UnoNumberCard(0, "Blue"));
         cardManager.addCard(new UnoNumberCard(8, "Green"));
         cardManager.addCard(new UnoNumberCard(2, "Green"));
@@ -53,55 +53,55 @@ public class TestUnoGameSkipCard {
     }
     @Test
     public void testLegalBlowsWithSkipCard(){
-        //Vérifier que Alice est bien le joueur courant
+        //Verify that Alice is indeed the current player
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Alice pose le « Passe ton tout rouge »
+        //Alice plays the "Red Skip"
         alice.discardCard(new UnoSkipCard("Red"));
-        //Alice finit son tour
+        //Alice ends her turn
         alice.endTurn();
-        //Vérifier que Charles est le joueur courant
+        //Verify that Charles is the current player
         assertEquals(charles,game.getCurrentTurnPlayer());
-        //Vérifier que la carte du tas est bien le « Passe ton tour rouge »
+        //Verify that the card on the discard pile is indeed the "Red Skip"
         assertEquals(new UnoSkipCard("Red"),game.getLastDiscardedCard());
-        //Charles pose le « Passe ton tour vert »
+        //Charles plays the "Green Skip"
 
         charles.discardCard(new UnoSkipCard("Green"));
-        //Charles finit son tour
+        //Charles ends his turn
         charles.endTurn();
-        //Vérifier que Bob est le joueur courant
+        //Verify that Bob is the current player
         assertEquals(bob,game.getCurrentTurnPlayer());
-        //Vérifier que la carte du tas est bien le « Passe ton tour vert »
+        //Verify that the card on the discard pile is indeed the "Green Skip"
         assertEquals(new UnoSkipCard("Green"),game.getLastDiscardedCard());
-        //Bob pose le 6 Vert
+        //Bob plays the Green 6
         bob.discardCard(new UnoNumberCard(6,"Green"));
-        //Bob finit son tour
+        //Bob ends his turn
         bob.endTurn();
-        //Vérifier que Charles est le joueur courant
+        //Verify that Charles is the current player
         assertEquals(charles,game.getCurrentTurnPlayer());
-        //Vérifier que la carte du tas est bien le 6 Vert
+        //Verify that the card on the discard pile is indeed the Green 6
         assertEquals(new UnoNumberCard(6,"Green"),game.getLastDiscardedCard());
     }
 
     @Test
     public void testIllegalSkipCardOnSingleCard(){
-        //Vérifier que Alice est bien le joueur courant
+        //Verify that Alice is indeed the current player
         assertEquals(alice,game.getCurrentTurnPlayer());
-        //Alice pose le 9 bleu
+        //Alice plays the Blue 9
         alice.discardCard(new UnoNumberCard(9,"Blue"));
-        //Alice finit son tour
+        //Alice ends her turn
         alice.endTurn();
-        //Bob pose le 7 Bleu
+        //Bob plays the Blue 7
         bob.discardCard(new UnoNumberCard(7,"Blue"));
-        //Bob finit son tour
+        //Bob ends his turn
         bob.endTurn();
-        //Vérifier que Charles est le joueur courant
+        //Verify that Charles is the current player
         assertEquals(charles,game.getCurrentTurnPlayer());
-        //Vérifier que Charles possède bien 3 cartes
+        //Verify that Charles has indeed 3 cards
         assertEquals(3,charles.getPlayerHand().getHand().size());
-        //Charles pose le « Passe ton tour vert » //Erreur car le tas est Bleu
+        //Charles plays the "Green Skip" //Error because the discard pile is Blue
         assertThrows(IllegalMoveException.class, () -> {charles.discardCard(new UnoSkipCard("Green"));});
-        //Charles finit son tour
-        //Vérifier dans l’exception appropriée que Charles a toujours 3 cartes +2 de punition
+        //Charles ends his turn
+        //Verify in the appropriate exception that Charles still has 3 cards +2 penalty
         assertEquals(5,charles.getPlayerHand().getHand().size());
 
     }
