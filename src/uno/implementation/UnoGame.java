@@ -84,7 +84,7 @@ public class UnoGame
         if (player.getHand().size() == 1 && !playersHowSaidUno.contains(player))
             throw new IllegalMoveException("Player don't said uno before placing his last card");
 
-        player.removeFromHand(card)
+        player.removeFromHand(card);
 
         cardManager.discardCard(card);
 
