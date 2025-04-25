@@ -180,18 +180,7 @@ public class UnoGame
         if (!doesLastCardEffectApplied)
         {
             doesLastCardEffectApplied = true;
-
-            if (getLastDiscardedCard() instanceof UnoPlusTwoCard)
-            {
-                drawCard(player);
-                drawCard(player);
-            }
-
-            if (getLastDiscardedCard() instanceof UnoSkipCard)
-            {
-                nextPlayer();
-                return;
-            }
+            getLastDiscardedCard().applyEffect(player);
         }
 
         if (onPlayerTurnBeginHandler != null)
