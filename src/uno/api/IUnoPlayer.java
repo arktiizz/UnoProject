@@ -8,5 +8,6 @@ public interface IUnoPlayer
     public void discardCard(IUnoCard card);
     public void drawCard();
     public void endTurn();
+
     public IUnoPlayerHand getPlayerHand();
 }

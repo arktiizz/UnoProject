@@ -1,6 +1,7 @@
 package uno.implementation;
 
 import uno.api.IUnoCard;
+import uno.api.IUnoPlayer;
 
 import java.util.Objects;
 
@@ -42,4 +43,10 @@ public abstract class UnoCardBase implements IUnoCard
     public String toString() {
         return "Card{" + cardName + "; " + cardColor + '}';
     }
+
+    @Override
+    public void applyEffect(IUnoPlayer player) {}
+
+    @Override
+    public boolean canCardBePlacedOver(IUnoCard card) { return false; }
 }

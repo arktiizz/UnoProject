@@ -83,7 +83,7 @@ public class UnoGame
             throw new IllegalMoveException("Can't perform actions, player is not the current player");
         }
 
-        if (!canCardBeDiscarded(card))
+        if (getLastDiscardedCard() != null && !getLastDiscardedCard().canCardBePlacedOver(card))
         {
             punishPlayer(player, true);
             throw new IllegalMoveException("Can't place this card");
@@ -165,20 +165,6 @@ public class UnoGame
             throw new IllegalMoveException("Can't end the turn, the player doesn't do actions");
         }
         nextPlayer();
-    }
-
-    public boolean canCardBeDiscarded(IUnoCard card)
-    {
-        IUnoCard lastCard = cardManager.getLastDiscardedCard();
-        if (lastCard == null)
-            return true;
-
-       // Special case
-
-        // General case
-        return lastCard.getCardName().equals(card.getCardName()) ||
-                    lastCard.getCardColor().equals(card.getCardColor());
-
     }
 
     public void punishPlayer(IUnoPlayer player, boolean skipTurn)

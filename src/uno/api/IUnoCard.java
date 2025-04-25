@@ -7,4 +7,8 @@ public interface IUnoCard
 
     // Use a string because game can be extended with additional colors
     String getCardColor();
+
+    void applyEffect(IUnoPlayer player);
+
+    boolean canCardBePlacedOver(IUnoCard card);
 }
