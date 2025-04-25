@@ -51,7 +51,7 @@ public class TestUnoGameSkipCard {
         game.startGame(alice);
     }
     @Test
-    public void testLegalBlowsVithPTT(){
+    public void testLegalBlowsWithSkipCard(){
         //Vérifier que Alice est bien le joueur courant
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Alice pose le « Passe ton tout rouge »
@@ -81,7 +81,7 @@ public class TestUnoGameSkipCard {
     }
 
     @Test
-    public void testIllegalPTTOnSingleCard(){
+    public void testIllegalSkipCardOnSingleCard(){
         //Vérifier que Alice est bien le joueur courant
         assertEquals(alice,game.getCurrentTurnPlayer());
         //Alice pose le 9 bleu
