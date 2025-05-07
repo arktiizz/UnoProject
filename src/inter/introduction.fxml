@@ -29,7 +29,7 @@
    <children>
       <ImageView fitHeight="289.0" fitWidth="331.0" pickOnBounds="true" preserveRatio="true" GridPane.columnIndex="1" GridPane.columnSpan="2" GridPane.halignment="CENTER" GridPane.rowSpan="2" GridPane.valignment="TOP">
          <image>
-            <Image url="@../../../images/unologo.png" />
+            <Image url="@../../resources/images/unologo.png" />
          </image>
          <GridPane.margin>
             <Insets top="5.0" />
