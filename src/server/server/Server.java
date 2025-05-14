@@ -1,9 +1,13 @@
 package server.server;
 
-import server.network.UserConnexion;
+import server.network.PlayerConnection;
 import server.network.ThreadAcceptConnexion;
+import uno.api.IUnoPlayer;
+import uno.implementation.UnoGame;
+import uno.implementation.UnoPlayer;
 
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * La classe Serveur ne gère aucune socket. C'est une classe "métier" centrée sur la gestion
@@ -15,18 +19,21 @@ import java.util.ArrayList;
  * Cette classe est complète. C'est une classe métier dont il faudra s'approprier les principales
  * méthodes pour s'en servir depuis UserConnexion.
  */
-public class Server {
+public class Server
+{
     private int port;
-    private ArrayList<UserConnexion> utilisateurs = new ArrayList<>();
+    private LinkedHashMap<PlayerConnection, IUnoPlayer> playerConnectionList = new LinkedHashMap<>();
 
+    private UnoGame game;
 
-    public Server(int port) {
+    public Server(int port)
+    {
         this.port = port;
 
-        // On fait ce qu'il faut pour la partie métier (ici, la censure)
-        initCensure();
+        // Init
+        game = UnoGame.getInstance();
 
-        // On lance le thread qui s'occupe de gérer les connexions qui arrivent sur le serveur
+        // Start accept connexion
         new ThreadAcceptConnexion(this);
     }
 
@@ -35,21 +42,26 @@ public class Server {
     }
 
     public int size() {
-        return utilisateurs.size();
+        return playerConnectionList.size();
     }
 
-    public boolean add(UserConnexion utilisateur) throws ServerException {
-        if (utilisateur == null)
-            throw new ServerException("La connexion utilisateur vaut null");
+    public void connectPlayer(PlayerConnection player) throws ServerException
+    {
+        if (player == null)
+            throw new ServerException("Null connection");
 
-        return utilisateurs.add(utilisateur);
+        sendInfoToEveryone(player.getNickname() + "c'est join à la partie");
+
+        // TODO: Create uno player from an abstract factory
+        playerConnectionList.putLast(player, new UnoPlayer());
     }
 
-    public boolean remove(UserConnexion utilisateur) throws ServerException {
-        if (utilisateur == null)
-            throw new ServerException("La connexion utilisateur vaut null");
+    public void disconnectPlayer(PlayerConnection player) throws ServerException
+    {
+        if (player == null)
+            throw new ServerException("Null connection");
 
-        return utilisateurs.remove(utilisateur);
+        playerConnectionList.remove(player);
     }
 
     /**
@@ -60,57 +72,79 @@ public class Server {
      * @return L'objet UserConnexion correspondant à ce pseudo
      * @throws ServerException Si personne ne correspond à ce pseudo
      */
-    public UserConnexion get(String pseudo) throws ServerException {
-        for (UserConnexion utilisateur : utilisateurs) {
-            if (pseudo.equals(utilisateur.getPseudo()))
-                return utilisateur;
+    public PlayerConnection getPlayerConnectionFromNickname(String pseudo) throws ServerException
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+        {
+            if (pseudo.equals(player.getKey().getNickname()))
+                return player.getKey();
         }
 
-        throw new ServerException("L'utilisateur "+pseudo+" n'existe pas...");
+        throw new ServerException("Player  " + pseudo + " doesn't exist");
     }
 
-    /*
-     * Le serveur contrôle les messages qui passent et applique la censure si le message
-     * est public. Il ne connait pas les sockets ni le protocole. Tout ça est fait
-     * dans la connexion, qui traite des aspects de plus bas niveau
-     */
-
-    public void messagePublic(UserConnexion emetteur, String message) {
-        // On remplace les mots tabous du message
-        for (String mot : motsCensures) {
-            message = message.replace(mot, censure);
+    public IUnoPlayer getUnoPlayerFromNickname(String pseudo) throws ServerException
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+        {
+            if (pseudo.equals(player.getKey().getNickname()))
+                return player.getValue();
         }
 
-        // Et on parcours la liste des utilisateurs pour leur envoyer le message à chacun (sauf à soi-même)
-        for (UserConnexion utilisateur : utilisateurs) {
-            utilisateur.envoyerMessagePublic(emetteur, message);
+        throw new ServerException("Player  " + pseudo + " doesn't exist");
+    }
+
+    public void sendInfoToEveryone(String info)
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            player.getKey().sendInfo(info);
+    }
+
+    public void sendInfo(String playerDestinationNickname, String infoMessage)
+    {
+        try
+        {
+            getPlayerConnectionFromNickname(playerDestinationNickname).sendInfo(infoMessage);
+        }
+        catch(Exception e)
+        {
+            System.out.println(e.getMessage());
         }
     }
 
-    public void messagePrive(UserConnexion emetteur, String pseudoDestination, String message) throws ServerException {
-        UserConnexion dest = get(pseudoDestination);
-
-        dest.envoyerMessagePrive(emetteur, message);
+    public void sendError(String playerDestinationNickname, String errorMessage)
+    {
+        try
+        {
+            getPlayerConnectionFromNickname(playerDestinationNickname).sendError(errorMessage);
+        }
+        catch(Exception e)
+        {
+            System.out.println(e.getMessage());
+        }
     }
-
 
     // ******* Partie "métier" *****
-    // La censure est appliquée uniquement sur les messages publiques, pas dans les messages privés
-    // Par exemple, ici on ne veut pas parler de politique, donc on censure les noms des principales
-    // personnalités politique française (choisissez les mots tabous que vous voulez)
 
-    public ArrayList<String> motsCensures = new ArrayList<>();
-    public String censure = "@#$?!";
+    public void startGame(String startCallerNickname) throws ServerException
+    {
+        // TODO: Check if the caller is the first player
 
-    private void initCensure() {
-        motsCensures.add("BAYROU");
-        motsCensures.add("MACRON");
-        motsCensures.add("LE PEN");
-        motsCensures.add("MELENCHON");
-        motsCensures.add("RETAILLEAU");
-        motsCensures.add("FAURE");
-        motsCensures.add("TONDELLIER");
-        motsCensures.add("ROUSSEL");
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            game.addPlayer(player.getValue());
+
+        game.startGame(playerConnectionList.entrySet().iterator().next().getValue());
+        sendPlayerListToAll();
     }
 
+    private void sendPlayerListToAll()
+    {
+        LinkedHashMap<String, Integer> playerList = new LinkedHashMap<>();
+
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            playerList.put(player.getKey().getNickname(), player.getValue().getPlayerHand().getHand().size());
+
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            player.getKey().sendPlayerList(playerList);
+    }
 }

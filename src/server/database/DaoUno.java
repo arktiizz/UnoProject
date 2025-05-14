@@ -1,5 +1,4 @@
-package jdbc;
-import uno.*;
+package server.database;
 
 import java.sql.*;
 

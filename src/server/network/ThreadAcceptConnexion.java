@@ -32,8 +32,8 @@ public class ThreadAcceptConnexion extends Thread
             {
                 Socket socket = serverSocket.accept();
                 System.out.println("Connexion !");
-                UserConnexion connexion = new UserConnexion(socket, serveur);
-                serveur.add(connexion);
+                PlayerConnection connexion = new PlayerConnection(socket, serveur);
+                serveur.connectPlayer(connexion);
             }
         }
         catch (IOException e)

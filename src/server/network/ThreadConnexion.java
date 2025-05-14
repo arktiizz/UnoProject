@@ -11,11 +11,11 @@ public class ThreadConnexion extends Thread
     private Socket socket;
     private BufferedReader in;
     private PrintWriter out;
-    private UserConnexion connexion;
+    private PlayerConnection connexion;
     private boolean fin = false;
 
 
-    public ThreadConnexion(UserConnexion connexion, Socket socket)
+    public ThreadConnexion(PlayerConnection connexion, Socket socket)
     {
         if (socket == null)
             throw new IllegalArgumentException("Socket is null");
@@ -48,7 +48,7 @@ public class ThreadConnexion extends Thread
             try
             {
                 message = in.readLine();
-                connexion.traiterMessage(message);
+                connexion.processRequest(message);
             } catch (IOException e)
             {
                 throw new RuntimeException(e);
@@ -56,7 +56,7 @@ public class ThreadConnexion extends Thread
         }
     }
 
-    public void envoyerMessage(String message)
+    public void send(String message)
     {
         out.println(message);
     }

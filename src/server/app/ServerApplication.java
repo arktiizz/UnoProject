@@ -1,5 +1,6 @@
 package server.app;
 
+import server.server.Server;
 import uno.api.IUnoPlayer;
 import uno.api.IllegalMoveException;
 import uno.implementation.UnoGame;
@@ -12,6 +13,10 @@ public class ServerApplication
 {
     public static void main(String[] args)
     {
+        Server server = new Server(4567);
+
+        while (true) {}
+/*
         Scanner scanner = new Scanner(System.in);
 
         IUnoPlayer player1 = new UnoPlayer();
@@ -78,5 +83,7 @@ public class ServerApplication
         }
 
         game.startGame(player1);
+        */
+
     }
 }
