@@ -6,119 +6,109 @@ public class DaoUno {
     private static Connection connection = null;
 
     /*
-    ---------- List of required SQL requests for the project -------------
+    ---------- Liste des requêtes SQL nécessaires pour le projet -------------
      */
-    private final static String sqlNbPlayers = "SELECT COUNT(*) AS nb_players FROM score WHERE id_game = ?"; //count the number of player
-    private final static String sqlSearchName = "SELECT name FROM player WHERE name = ?"; //search a name in the database
-    private final static String sqlInsertPlayer = "INSERT INTO Player (name) VALUES (?)"; //insert a player in the database
-    private final static String sqlScoreOfPlayerInGame = "SELECT score FROM score WHERE id_game = ? and id_player=?"; //score of a game with id
-    private final static String sqlDeletePlayer = "DELETE FROM Player WHERE name=?"; //delete a player in the database
-    private final static String sqlChangeScore = "UPDATE score SET score=? WHERE id_game=? and name=?"; //change a score of a player in a game
-    private final static String sqlInsertGame="INSERT INTO Game(id_game,date) VALUES (?,?)";
-
-    //connect the project to the database
+    private final static String sqlNbPlayers = "SELECT COUNT(*) as nb_players FROM score WHERE id_game = ?"; // Compte le nombre de joueurs
+    private final static String sqlSearchName = "SELECT name FROM player WHERE name = ?"; // Recherche un nom dans la base de données
+    private final static String sqlInsertPlayer = "INSERT INTO player (name) VALUES (?)"; // Insère un joueur dans la base de données
+    private final static String sqlScoreOfPlayerInGame = "SELECT score FROM score WHERE id_game = ? AND id_player = ?"; // Récupère le score d'un joueur dans un jeu
+    private final static String sqlDeletePlayer = "DELETE FROM player WHERE name = ?"; // Supprime un joueur de la base de données
+    private final static String sqlChangeScore = "UPDATE score SET score = ? WHERE id_game = ? AND id_player = ?"; // Met à jour le score d'un joueur dans un jeu
+    private final static String sqlInsertGame = "INSERT INTO game (date_game) VALUES (?)"; // Insère un jeu dans la base de données
+    private final static String sqlInsertPlayerInGame= "INSERT INTO score (id_game, id_player, score) VALUES (?, ?, 0)"; // Initialiser pour le joueur sa partie
+    // Connecte le projet à la base de données
     public static void connect() {
-
         try {
             Class.forName("com.mysql.cj.jdbc.Driver");
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:8889/UnoProject", "uno_user", "uno_pass");
+            connection = DriverManager.getConnection("jdbc:mysql://localhost:8889/UnoProject?currentSchema=UnoProject", "uno_user", "uno_pass");
         } catch (ClassNotFoundException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Pilote de base de données introuvable", e);
         } catch (SQLException e) {
-            throw new RuntimeException(e);
+            throw new RuntimeException("Connexion à la base de données échouée", e);
         }
     }
-    //return the number of players in a game
-    public static int getNumberPlayersInGame(int id) throws SQLException {
 
+    // Retourne le nombre de joueurs dans un jeu
+    public static int getNumberPlayersInGame(int idGame) throws SQLException {
         try (PreparedStatement request = connection.prepareStatement(sqlNbPlayers)) {
-            request.setInt(1, id);
+            request.setInt(1, idGame);
             try (ResultSet result = request.executeQuery()) {
                 if (result.next()) {
-                    return result.getInt(1);
+                    return result.getInt("nb_players");
                 } else {
-                    return 0; // no result
+                    return 0; // Aucun résultat
                 }
             }
-
-        }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
-    // Returns true if a player with the given name exists in the database
-    public static boolean playerExists(String pseudo) throws SQLException {
 
+    // Retourne vrai si un joueur avec le nom donné existe dans la base de données
+    public static boolean playerExists(String name) throws SQLException {
         try (PreparedStatement request = connection.prepareStatement(sqlSearchName)) {
-            request.setString(1, pseudo);
+            request.setString(1, name);
             try (ResultSet result = request.executeQuery()) {
-                return result.next(); // true si au moins une ligne trouvée
+                return result.next(); // Vrai si au moins une ligne est trouvée
             }
         }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
-    //insert a player in the database if the pseudo is not already in the db
-    public static void insertPlayer(String pseudo) throws SQLException {
-        if(!playerExists(pseudo)) {
+
+    // Insère un joueur dans la base de données si le nom n'est pas déjà présent
+    public static void insertPlayer(String name) throws SQLException {
+        if (!playerExists(name)) {
             try (PreparedStatement request = connection.prepareStatement(sqlInsertPlayer)) {
-                request.setString(1, pseudo);
+                request.setString(1, name);
                 request.executeUpdate();
             }
-            catch (SQLException e) {
-                throw new RuntimeException(e);
-            }
         }
     }
-    //update the score of a player in the game
-    public static void updateScoreOfPlayer(String pseudo,int id,int score) throws SQLException {
+
+    // Met à jour le score d'un joueur dans un jeu
+    public static void updateScoreOfPlayer(int idGame, int idPlayer, int score) throws SQLException {
         try (PreparedStatement request = connection.prepareStatement(sqlChangeScore)) {
             request.setInt(1, score);
-            request.setInt(2, id);
-            request.setString(3, pseudo);
+            request.setInt(2, idGame);
+            request.setInt(3, idPlayer);
             request.executeUpdate();
-        }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
         }
     }
 
-    //delete a player
-    public static void deletePlayer(String pseudo) throws SQLException {
+    // Supprime un joueur de la base de données
+    public static void deletePlayer(String name) throws SQLException {
         try (PreparedStatement request = connection.prepareStatement(sqlDeletePlayer)) {
-            request.setString(1, pseudo);
+            request.setString(1, name);
             request.executeUpdate();
         }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
     }
-    //return the score of a player in a specific game
-    public static int scoreOfPlayerInSpecificGame(int id_game,int id_player) throws SQLException {
+
+    // Retourne le score d'un joueur dans un jeu spécifique
+    public static int scoreOfPlayerInSpecificGame(int idGame, int idPlayer) throws SQLException {
         try (PreparedStatement request = connection.prepareStatement(sqlScoreOfPlayerInGame)) {
-            request.setInt(1, id_game);
-            request.setInt(2, id_player);
+            request.setInt(1, idGame);
+            request.setInt(2, idPlayer);
             try (ResultSet result = request.executeQuery()) {
                 if (result.next()) {
-                    return result.getInt(1);
+                    return result.getInt("score");
                 }
             }
-
         }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-        return 0;
+        return 0; // Score par défaut si aucun résultat trouvé
     }
-    //insertGame
+
+    // Insère un nouveau jeu dans la base de données
     public static void insertGame(Date date) throws SQLException {
         try (PreparedStatement request = connection.prepareStatement(sqlInsertGame)) {
             request.setDate(1, date);
             request.executeUpdate();
+        } catch (SQLException e) {
+            throw new SQLException("problème");
         }
-        catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    }
+
+    public static void insertPlayerInGame(int idGame, int idPlayer){
+        try (PreparedStatement request = connection.prepareStatement(sqlInsertPlayerInGame)) {
+            request.setInt(1, idGame);
+            request.setInt(2, idPlayer);
+            request.executeUpdate();
+        } catch (SQLException e) {}
     }
 }

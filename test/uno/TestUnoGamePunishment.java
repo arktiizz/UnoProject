@@ -1,12 +1,13 @@
+package uno;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uno.api.IUnoCard;
 import uno.api.IllegalMoveException;
 import uno.implementation.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-public class testUnoGamePunishment {
+public class TestUnoGamePunishment {
     private UnoGame game;
     private UnoPlayer alice;
     private UnoPlayer bob;
