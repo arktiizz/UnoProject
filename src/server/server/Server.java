@@ -3,6 +3,7 @@ package server.server;
 import server.network.PlayerConnection;
 import server.network.ThreadAcceptConnexion;
 import uno.api.IUnoPlayer;
+import uno.api.UnoException;
 import uno.implementation.UnoGame;
 import uno.implementation.UnoPlayer;
 
@@ -126,15 +127,23 @@ public class Server
 
     // ******* Partie "métier" *****
 
-    public void startGame(String startCallerNickname) throws ServerException
+    public void startGame(String startCallerNickname)
     {
         // TODO: Check if the caller is the first player
 
         for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
             game.addPlayer(player.getValue());
 
-        game.startGame(playerConnectionList.entrySet().iterator().next().getValue());
-        sendPlayerListToAll();
+        try
+        {
+            game.startGame(playerConnectionList.entrySet().iterator().next().getValue());
+            sendPlayerListToAll();
+        }
+        catch (UnoException e)
+        {
+
+        }
+
     }
 
     private void sendPlayerListToAll()

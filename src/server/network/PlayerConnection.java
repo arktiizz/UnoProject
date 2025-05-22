@@ -100,7 +100,7 @@ public class PlayerConnection {
         {
             case "@CONNECT" -> processConnection(request);
             case "@DISCONNECT" -> processDeconnection();
-            case "@START_GAME" -> server.startGame();
+            case "@START_GAME" -> server.startGame(getNickname());
             default -> System.err.println("Unknown request : "+ requestType);
         }
     }
