@@ -111,4 +111,21 @@ public class DaoUno {
             request.executeUpdate();
         } catch (SQLException e) {}
     }
+
+    //add for reset the auto-increment
+    public static void resetTable() throws SQLException {
+        try (
+                PreparedStatement ps1 = connection.prepareStatement("DELETE FROM Player;");
+                PreparedStatement ps2 = connection.prepareStatement("DELETE FROM Game;");
+                PreparedStatement ps3 = connection.prepareStatement("ALTER TABLE Player AUTO_INCREMENT = 1;");
+                PreparedStatement ps4 = connection.prepareStatement("ALTER TABLE Game AUTO_INCREMENT = 1;")
+        ) {
+            ps1.executeUpdate();
+            ps2.executeUpdate();
+            ps3.executeUpdate();
+            ps4.executeUpdate();
+        } catch (SQLException e) {
+            throw new SQLException("Problème de reset table", e);
+        }
+    }
 }
