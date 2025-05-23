@@ -54,7 +54,7 @@ public class Server
         sendInfoToEveryone(player.getNickname() + "c'est join à la partie");
 
         // TODO: Create uno player from an abstract factory
-        playerConnectionList.putLast(player, new UnoPlayer());
+        playerConnectionList.put(player, new UnoPlayer());
     }
 
     public void disconnectPlayer(PlayerConnection player) throws ServerException

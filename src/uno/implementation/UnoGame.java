@@ -2,14 +2,15 @@ package uno.implementation;
 
 import uno.api.*;
 import java.util.ArrayList;
+import java.util.LinkedList;
 import java.util.List;
 
 public class UnoGame
 {
     private static UnoGame instance = null;
 
-	private final List<IUnoPlayer> players = new ArrayList<>();
-    private final List<IUnoPlayer> playersHowSaidUno = new ArrayList<>();
+	private final LinkedList<IUnoPlayer> players = new LinkedList<>();
+    private final ArrayList<IUnoPlayer> playersHowSaidUno = new ArrayList<>();
     UnoCardManager cardManager = new UnoCardManager();
     private int currentPlayer = 0;
     private boolean gameRunning = false;

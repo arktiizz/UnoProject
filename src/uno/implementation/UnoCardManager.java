@@ -2,31 +2,31 @@ package uno.implementation;
 
 import uno.api.IUnoCard;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.LinkedList;
 
 public class UnoCardManager
 {
     // Pioche du uno
-    private final ArrayList<IUnoCard> DrawPile;
+    private final LinkedList<IUnoCard> DrawPile;
 
     // Pile de defausse (pile du jeu)
-    private final ArrayList<IUnoCard> DiscardPile;
+    private final LinkedList<IUnoCard> DiscardPile;
 
     /* INIT */
 
     // Default constructor
     public UnoCardManager()
     {
-        DrawPile = new ArrayList<>();
-        DiscardPile = new ArrayList<>();
+        DrawPile = new LinkedList<>();
+        DiscardPile = new LinkedList<>();
     }
 
     // Add a playable card to the game
     public void addCard(IUnoCard card)
     {
-        DrawPile.addLast(card);
+        DrawPile.add(card);
     }
 
     /* GAME FLOW */
@@ -44,9 +44,9 @@ public class UnoCardManager
         return DrawPile.removeLast();
     }
 
-    public ArrayList<IUnoCard> drawCards(int numCardsToDraw)
+    public LinkedList<IUnoCard> drawCards(int numCardsToDraw)
     {
-        ArrayList<IUnoCard> cards = new ArrayList<>();
+        LinkedList<IUnoCard> cards = new LinkedList<>();
         for (int i = 0; i < numCardsToDraw; i++)
         {
             IUnoCard card = drawCard();
@@ -103,11 +103,11 @@ public class UnoCardManager
         DiscardPile.addLast(card);
     }
 
-    public ArrayList<IUnoCard> getDiscardPile() {
+    public LinkedList<IUnoCard> getDiscardPile() {
         return DiscardPile;
     }
 
-    public ArrayList<IUnoCard> getDrawPile() {
+    public LinkedList<IUnoCard> getDrawPile() {
         return DrawPile;
     }
 }
