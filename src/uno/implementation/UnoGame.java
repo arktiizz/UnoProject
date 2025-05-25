@@ -20,10 +20,7 @@ public class UnoGame
     private boolean hasPlayerPlayedCard = false;
     private boolean hasPlayerDrawnCard = false;
 
-    private OnPlayerDrawCardHandler playerDrawCardHandler;
-    private OnPlayerWinHandler onPlayerWinHandler;
-    private OnPlayerTurnBeginHandler onPlayerTurnBeginHandler;
-    private OnPlayerTurnEndHandler onPlayerTurnEndHandler;
+    private IUnoPlayer gameWinner = null;
 
     private UnoGame()
     {
@@ -64,6 +61,10 @@ public class UnoGame
             players.addLast(player);
     }
 
+    public List<IUnoPlayer> getPlayers()
+    {
+        return players;
+    }
     public IUnoPlayer getCurrentTurnPlayer() throws UnoException
     {
         if (players.isEmpty())
@@ -185,9 +186,6 @@ public class UnoGame
             if(getLastDiscardedCard() != null)
                 getLastDiscardedCard().applyEffect(player);
         }
-
-        if (onPlayerTurnBeginHandler != null)
-            onPlayerTurnBeginHandler.Handle(getCurrentTurnPlayer());
     }
 
     public void startGame(IUnoPlayer startingPlayer) throws UnoException
@@ -210,9 +208,6 @@ public class UnoGame
 
     public void nextPlayer()
     {
-        if (onPlayerTurnEndHandler != null)
-            onPlayerTurnEndHandler.Handle(getCurrentTurnPlayer());
-
         hasPlayerPlayedCard = false;
         hasPlayerDrawnCard = false;
 
@@ -233,8 +228,6 @@ public class UnoGame
 
             playersHowSaidUno.remove(player);
 
-            if (playerDrawCardHandler != null)
-                playerDrawCardHandler.Handle(player, drawnCard);
         }
     }
 
@@ -243,10 +236,9 @@ public class UnoGame
         if (!isGameRunning())
             throw new UnoException("Failed to stop game, game is not running");
 
-        if (onPlayerWinHandler != null)
-            onPlayerWinHandler.Handle(winner);
-
         gameRunning = false;
+
+        gameWinner = winner;
     }
 
     public void reset()
@@ -273,44 +265,5 @@ public class UnoGame
         return getCardManager().getLastDiscardedCard();
     }
 
-    public void setPlayerDrawCardHandler(OnPlayerDrawCardHandler playerDrawCardHandler) {
-        this.playerDrawCardHandler = playerDrawCardHandler;
-    }
-
-    public void setOnPlayerWinHandler(OnPlayerWinHandler onPlayerWinHandler) {
-        this.onPlayerWinHandler = onPlayerWinHandler;
-    }
-
-    public void setOnPlayerTurnBeginHandler(OnPlayerTurnBeginHandler onPlayerTurnBeginHandler) {
-        this.onPlayerTurnBeginHandler = onPlayerTurnBeginHandler;
-    }
-
-    public void setOnPlayerTurnEndHandler(OnPlayerTurnEndHandler onPlayerTurnEndHandler) {
-        this.onPlayerTurnEndHandler = onPlayerTurnEndHandler;
-    }
-
-
-    @FunctionalInterface
-    public interface OnPlayerDrawCardHandler
-    {
-        void Handle(IUnoPlayer player ,IUnoCard card);
-    }
-
-    @FunctionalInterface
-    public interface OnPlayerTurnBeginHandler
-    {
-        void Handle(IUnoPlayer player);
-    }
-
-    @FunctionalInterface
-    public interface OnPlayerTurnEndHandler
-    {
-        void Handle(IUnoPlayer player);
-    }
-
-    @FunctionalInterface
-    public interface OnPlayerWinHandler
-    {
-        void Handle(IUnoPlayer winner);
-    }
+    public IUnoPlayer getWinner() { return gameWinner; }
 }
