@@ -2,11 +2,15 @@ package server.server;
 
 import server.network.PlayerConnection;
 import server.network.ThreadAcceptConnexion;
+import uno.api.IUnoCard;
 import uno.api.IUnoPlayer;
+import uno.api.IllegalMoveException;
 import uno.api.UnoException;
 import uno.implementation.UnoGame;
 import uno.implementation.UnoPlayer;
 
+import java.util.AbstractMap;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -22,10 +26,12 @@ import java.util.Map;
  */
 public class Server
 {
-    private int port;
-    private LinkedHashMap<PlayerConnection, IUnoPlayer> playerConnectionList = new LinkedHashMap<>();
+    private final int port;
+    private final LinkedHashMap<PlayerConnection, IUnoPlayer> playerConnectionList = new LinkedHashMap<>();
 
-    private UnoGame game;
+    private final UnoGame game;
+
+    private static final int initialCardCount = 7;
 
     public Server(int port)
     {
@@ -42,19 +48,23 @@ public class Server
         return port;
     }
 
-    public int size() {
-        return playerConnectionList.size();
-    }
-
     public void connectPlayer(PlayerConnection player) throws ServerException
     {
         if (player == null)
             throw new ServerException("Null connection");
 
+        for (Map.Entry<PlayerConnection, IUnoPlayer> playerToCheck : playerConnectionList.entrySet())
+        {
+            if (player.getNickname().equals(playerToCheck.getKey().getNickname()))
+                throw new ServerException("Ce pseudonyme est déja utilisé");
+        }
+
         sendInfoToEveryone(player.getNickname() + "c'est join à la partie");
 
         // TODO: Create uno player from an abstract factory
         playerConnectionList.put(player, new UnoPlayer());
+
+        sendPlayerListToAll();
     }
 
     public void disconnectPlayer(PlayerConnection player) throws ServerException
@@ -63,6 +73,8 @@ public class Server
             throw new ServerException("Null connection");
 
         playerConnectionList.remove(player);
+
+        sendPlayerListToAll();
     }
 
     /**
@@ -127,6 +139,14 @@ public class Server
 
     // ******* Partie "métier" *****
 
+    public String lastCurrentTurnPlayerName = "";
+
+    private void sendGameStartToEveryone()
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            player.getKey().sendGameStart();
+    }
+
     public void startGame(String startCallerNickname)
     {
         // TODO: Check if the caller is the first player
@@ -136,14 +156,25 @@ public class Server
 
         try
         {
-            game.startGame(playerConnectionList.entrySet().iterator().next().getValue());
+            Map.Entry<PlayerConnection, IUnoPlayer> pair = playerConnectionList.entrySet().iterator().next();
+            for (int i = 0; i < initialCardCount; i++)
+            {
+                for (IUnoPlayer unoPlayer : game.getPlayers())
+                    game.drawCard(unoPlayer);
+            }
+
+            game.startGame(pair.getValue());
             sendPlayerListToAll();
+            sendGameStartToEveryone();
+            checkForCurrentTurnPlayerChange();
+            sendPlayerHandToEveryone();
         }
-        catch (UnoException e)
+        catch (IllegalStateException e)
         {
-
+            sendError(startCallerNickname, e.getMessage());
         }
-
+        catch (ServerException e) {}
+        catch (UnoException e) {}
     }
 
     private void sendPlayerListToAll()
@@ -155,5 +186,191 @@ public class Server
 
         for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
             player.getKey().sendPlayerList(playerList);
+    }
+
+    private void sendPlayerHand(String playerNickname)
+    {
+        ArrayList<AbstractMap.SimpleEntry<String, String>> hand = new ArrayList<>();
+
+        try
+        {
+            for (IUnoCard card : getUnoPlayerFromNickname(playerNickname).getPlayerHand().getHand())
+                hand.add(new AbstractMap.SimpleEntry<>(card.getCardName(), card.getCardColor()));
+
+            getPlayerConnectionFromNickname(playerNickname).sendPlayerHand(hand);
+        }
+        catch (ServerException e)
+        {
+            sendError(playerNickname, "Une erreur du serveur est survenu.");
+        }
+    }
+
+    public void sendPlayerHandToEveryone()
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            sendPlayerHand(player.getKey().getNickname());
+    }
+    private String getCurrentTurnPlayerNickname()
+    {
+        IUnoPlayer curPlayer = game.getCurrentTurnPlayer();
+
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+        {
+            if (player.getValue().equals(curPlayer))
+                return player.getKey().getNickname();
+        }
+
+        return "";
+    }
+
+    private void sendTurnStartToEveryone(String playerName)
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            player.getKey().sendTurnStart(playerName);
+    }
+    private void sendTurnEndToEveryone(String playerName)
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            player.getKey().sendTurnEnd(playerName);
+    }
+
+    private void sendPlayerWinToAll(String winnerNickname)
+    {
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+        {
+            if (player.getKey().getNickname().equals(winnerNickname))
+                player.getKey().sendWinGame();
+            else
+                player.getKey().sendLooseGame(winnerNickname);
+        }
+    }
+
+    private void checkForCurrentTurnPlayerChange() throws ServerException
+    {
+        String curPlayer = getCurrentTurnPlayerNickname();
+        if (lastCurrentTurnPlayerName.equals(curPlayer))
+            return;
+
+        if (!lastCurrentTurnPlayerName.isEmpty())
+        {
+            sendTurnEndToEveryone(lastCurrentTurnPlayerName);
+        }
+
+        if (!game.isGameRunning())
+        {
+            IUnoPlayer winner = game.getWinner();
+
+            if (winner == null)
+                throw new ServerException("Game winner is null");
+
+            for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            {
+                if (player.getValue().equals(winner))
+                {
+                    sendPlayerWinToAll(player.getKey().getNickname());
+
+                    break;
+                }
+            }
+        }
+
+        lastCurrentTurnPlayerName = curPlayer;
+        sendTurnStartToEveryone(curPlayer);
+        sendPlayerHand(curPlayer);
+    }
+
+    private void OnIllegalMoveException(String playerNickname, String errorMessage)
+    {
+        sendError(playerNickname, errorMessage);
+        sendPlayerHand(playerNickname);
+        try
+        {
+            checkForCurrentTurnPlayerChange();
+        }
+        catch (ServerException e)
+        {
+
+        }
+    }
+
+    public void playerDiscardCard(String playerNickname, String cardName, String cardColor)
+    {
+        try
+        {
+            IUnoPlayer player = getUnoPlayerFromNickname(playerNickname);
+            for (IUnoCard playerCard : player.getPlayerHand().getHand())
+            {
+                if (playerCard.getCardColor().equals(cardColor) && playerCard.getCardName().equals(cardName))
+                {
+                    game.playerDiscardCard(player, playerCard);
+                    sendPlayerHand(playerNickname);
+                    checkForCurrentTurnPlayerChange();
+                    return;
+                }
+            }
+
+            // N'engage pas de punition car cette erreur relèvera souvent d'un problème de l'app client
+            sendError(playerNickname, "Vous ne possedez pas cette carte");
+        }
+        catch(IllegalMoveException e)
+        {
+            OnIllegalMoveException(playerNickname, e.getMessage());
+        }
+        catch(ServerException e)
+        {
+            sendError(playerNickname, "Une erreur du serveur est survenu.");
+        }
+    }
+
+    public void playerDrawCard(String playerNickname)
+    {
+        try
+        {
+            game.playerDrawCard(getUnoPlayerFromNickname(playerNickname));
+            sendPlayerHand(lastCurrentTurnPlayerName);
+            checkForCurrentTurnPlayerChange();
+        }
+        catch(IllegalMoveException e)
+        {
+            OnIllegalMoveException(playerNickname, e.getMessage());
+        }
+        catch(ServerException e)
+        {
+            sendError(playerNickname, "Une erreur du serveur est survenu.");
+        }
+    }
+
+    public void endPlayerTurn(String playerNickname)
+    {
+        try
+        {
+            game.playerEndTurn(getUnoPlayerFromNickname(playerNickname));
+            checkForCurrentTurnPlayerChange();
+        }
+        catch(IllegalMoveException e)
+        {
+            OnIllegalMoveException(playerNickname, e.getMessage());
+        }
+        catch(ServerException e)
+        {
+            sendError(playerNickname, "Une erreur du serveur est survenu.");
+        }
+    }
+
+    public void playerSayUno(String playerNickname)
+    {
+        try
+        {
+            game.playerSayUno(getUnoPlayerFromNickname(playerNickname));
+            checkForCurrentTurnPlayerChange();
+        }
+        catch(IllegalMoveException e)
+        {
+            OnIllegalMoveException(playerNickname, e.getMessage());
+        }
+        catch(ServerException e)
+        {
+            sendError(playerNickname, "Une erreur du serveur est survenu.");
+        }
     }
 }

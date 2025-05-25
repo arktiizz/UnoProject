@@ -1,7 +1,6 @@
 package server.network;
 
 import server.server.Server;
-import server.server.ServerException;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -9,14 +8,12 @@ import java.net.Socket;
 
 public class ThreadAcceptConnexion extends Thread
 {
-    private Server serveur;
-    private ServerSocket serverSocket;
+    private final ServerSocket serverSocket;
 
-    public ThreadAcceptConnexion(Server serveur)
+    public ThreadAcceptConnexion(Server server)
     {
-        this.serveur = serveur;
         try {
-            this.serverSocket = new ServerSocket(serveur.getPort());
+            this.serverSocket = new ServerSocket(server.getPort());
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -29,20 +26,11 @@ public class ThreadAcceptConnexion extends Thread
         try
         {
             while(true)
-            {
-                Socket socket = serverSocket.accept();
-                System.out.println("Connexion !");
-                PlayerConnection connexion = new PlayerConnection(socket, serveur);
-                serveur.connectPlayer(connexion);
-            }
+                serverSocket.accept();
         }
         catch (IOException e)
         {
-            throw new RuntimeException(e);
-        }
-        catch (ServerException e)
-        {
-            throw new RuntimeException(e);
+
         }
     }
 }
