@@ -1,24 +1,22 @@
-package server.network;
+package server;
 
-import server.server.Protocol;
-import server.server.Server;
-import server.server.ServerException;
+import server.connection.ThreadConnexion;
 
 import java.net.Socket;
+import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class PlayerConnection {
-    private ThreadConnexion threadConnexion = null;
+    private final ThreadConnexion threadConnexion;
     // Voir à la fin de la classe pour la manière de gérer le protocole
 
 
     private String nickname;
-    private Server server;
-    private Socket socket;
-    private boolean isUserValid = false;
+    private final Server server;
+    private final Socket socket;
 
     /**
      * A ce stade, on a pas encore échangé avec l'utilisateur. Donc on a
@@ -42,12 +40,6 @@ public class PlayerConnection {
 
     public void setNickname(String nickname) {
         this.nickname = nickname;
-    }
-
-    public boolean isValid() { return isUserValid; }
-
-    public void setIsValid(boolean valide) {
-        this.isUserValid = valide;
     }
 
     public Server getServer() {
@@ -75,7 +67,6 @@ public class PlayerConnection {
     public void processRequest(String request)
     {
         if (request == null) {
-            isUserValid = false;
             try
             {
                 server.disconnectPlayer(this);
@@ -90,7 +81,7 @@ public class PlayerConnection {
 
         if (!checkProtocol(request))
         {
-            threadConnexion.send("@ERROR Demande ignoré, non respect du protocole.");
+            threadConnexion.send("@ERROR Demande ignoré, non respect du protocole. \n {" + request + "}");
             return;
         }
 
@@ -101,6 +92,10 @@ public class PlayerConnection {
             case "@CONNECT" -> processConnection(request);
             case "@DISCONNECT" -> processDeconnection();
             case "@START_GAME" -> server.startGame(getNickname());
+            case "@PLAY_CARD" -> processPlayCard(request);
+            case "@DRAW" -> server.playerDrawCard(getNickname());
+            case "@UNO" -> server.playerSayUno(getNickname());
+            case "@END_TURN" -> server.endPlayerTurn(getNickname());
             default -> System.err.println("Unknown request : "+ requestType);
         }
     }
@@ -117,13 +112,14 @@ public class PlayerConnection {
 
         try
         {
-            getServer().getPlayerConnectionFromNickname(mots[1]);
+            setNickname(mots[1]);
 
-            sendError("@ERROR nom d'utilisateur deja utilisé");
+            server.connectPlayer(this);
         }
         catch (ServerException e)
         {
-            setNickname(mots[1]);
+            sendError("@ERROR nom d'utilisateur deja utilisé");
+            setNickname("");
         }
     }
 
@@ -162,9 +158,7 @@ public class PlayerConnection {
     }
 
     /**
-     * Chaque phrase du protocol est définie par une expression régulière. Attention, si le principe est évidemment
-     * le même qu'en shell, la syntaxe Java est parfois un peut différente... En plus, ici, on autorise les mots
-     * clés en minuscule (@TO_ALL ou @TO_all ou @to_all, etc.)
+     * Chaque phrase du protocol est définie par une expression régulière.
      * @param request Le message à vérifier
      * @param regex La phrase du protocole  à laquelle on compare le message
      * @return true si ça matche, false sinon
@@ -175,6 +169,12 @@ public class PlayerConnection {
         return pattern.matcher(request).matches();
     }
 
+    private void processPlayCard(String message)
+    {
+        String[] mots = message.split(" ");
+
+        getServer().playerDiscardCard(getNickname(), mots[1], mots[2]);
+    }
 
     /* Send */
 
@@ -190,10 +190,46 @@ public class PlayerConnection {
 
     public void sendPlayerList(Map<String, Integer> playerAndCards)
     {
-        String message = "@PLAYER_LIST ";
+        StringBuilder message = new StringBuilder("@PLAYER_LIST ");
         for (Map.Entry<String, Integer> player : playerAndCards.entrySet())
-            message += " (" + player.getKey() + ";" + player.getValue() + ")";
+            message.append(" (").append(player.getKey()).append(";").append(player.getValue()).append(")");
 
-        threadConnexion.send(message);
+        threadConnexion.send(message.toString());
     }
-};
+
+    public void sendPlayerHand(ArrayList<AbstractMap.SimpleEntry<String, String>> handContent)
+    {
+        StringBuilder message = new StringBuilder("@HAND ");
+        for (AbstractMap.SimpleEntry<String, String> player : handContent)
+            message.append(" (").append(player.getKey()).append(";").append(player.getValue()).append(")");
+
+        threadConnexion.send(message.toString());
+    }
+
+    public void sendGameStart()
+    {
+        threadConnexion.send("@GAME_START");
+    }
+
+    public void sendTurnStart(String playerName)
+    {
+        threadConnexion.send("@TURN_START " + playerName);
+    }
+
+    public void sendTurnEnd(String playerName)
+    {
+        threadConnexion.send("@TURN_END " + playerName);
+    }
+
+    public void sendDiscardPile(String cardName, String cardColor) { threadConnexion.send("@DISCARD_PILE " + cardName + " " + cardColor); }
+
+    public void sendWinGame()
+    {
+        threadConnexion.send("@WIN_GAME");
+    }
+
+    public void sendLooseGame(String playerName)
+    {
+        threadConnexion.send("@LOOSE_GAME " + playerName);
+    }
+}

@@ -1,4 +1,4 @@
-    package server.server;
+    package server;
 
     public class Protocol
     {
@@ -6,7 +6,7 @@
         /*
         Message envoyé lorsque le joueur connecté donne son pseudo. Par exemple @CONNEXION Alice"
         */
-        public final static String regexCONNECTION = "^@CONNECT \\p{Alnum}+$";
+            public final static String regexCONNECTION = "^@CONNECT \\p{Alnum}+$";
 
         public final static String regexDISCONNECTION = "^@DISCONNECT";			// évident
 
@@ -43,14 +43,14 @@
         Le message ne donne que le nombre de cartes tenues, pas leurs valeurs évidemment.
         En général, tous les joueurs recoivent le même message au même moment
         */
-        private final static String regexLISTE_JOUEURS = "^@PLAYER_LIST (\\[\\w+;\\d+] ?)+$";
+        private final static String regexPLAYER_LIST = "^@PLAYER_LIST (\\[\\w+;\\d+] ?)+$";
 
         /*
         Lorsque la main d'un joueur a été modifiée car il a posé une carte, pioché une carte ou été puni, alors le serveur lui renvoie
         sa main complète, avec la valeur de chacune des cartes. Par exemple : @MAIN (2;Jaune) (+2;Vert)
         */
 
-        private final static String regexMAIN = "^@HAND (\\[\\w+;\\w+] ?)+$";
+        private final static String regexHAND = "^@HAND (\\[\\w+;\\w+] ?)+$";
 
         /*
         C'est un message simple envoyé par le serveur pour donner une info. Par exemple quand un nouveau joueur se connecte, ou se déconnecte
@@ -63,12 +63,15 @@
         private final static String regexERROR = "^@ERROR .*$";
 
         /*
-        Lorsqu'un joueur à posé une carte sur le tas, alors le serveur informe tous les joueurs de la valeur de cette carte. Cela permet,
-        entre autres, de mettre à joueur le visule du tas.
-        */
+         * Notify the discard pile change, with the last placed card argument "@DISCARD_PILE plus2 Red"
+         */
         private final static String regexDISCARD_PILE = "^@DISCARD_PILE \\w+ \\w+$";
 
+        public final static String regexTURN_START = "^@TURN_START \\p{Alnum}+$";
+        public final static String regexTURN_END = "^@TURN_END \\p{Alnum}+$";
 
-        private final static String regexWIN = "^@WIN$";		// évident
-        private final static String regexEND_GAME = "^@END_GAME$";	// évident
+        private final static String regexWIN = "^@WIN$";
+
+        // Send the winner's name
+        private final static String regexEND_GAME = "^@LOOSE \\p{Alnum}+ \\p{Alnum}+$";
     }
