@@ -1,4 +1,4 @@
-    package server.server;
+    package server;
 
     public class Protocol
     {
@@ -63,9 +63,8 @@
         private final static String regexERROR = "^@ERROR .*$";
 
         /*
-        Lorsqu'un joueur à posé une carte sur le tas, alors le serveur informe tous les joueurs de la valeur de cette carte. Cela permet,
-        entre autres, de mettre à joueur le visule du tas.
-        */
+         * Notify the discard pile change, with the last placed card argument "@DISCARD_PILE plus2 Red"
+         */
         private final static String regexDISCARD_PILE = "^@DISCARD_PILE \\w+ \\w+$";
 
         public final static String regexTURN_START = "^@TURN_START \\p{Alnum}+$";
@@ -73,6 +72,6 @@
 
         private final static String regexWIN = "^@WIN$";
 
-        // Envoie le nom du joueur qui a gagné et le score
+        // Send the winner's name
         private final static String regexEND_GAME = "^@LOOSE \\p{Alnum}+ \\p{Alnum}+$";
     }

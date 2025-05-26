@@ -1,29 +1,14 @@
-package server.server;
+package server;
 
-import server.network.PlayerConnection;
-import server.network.ThreadAcceptConnexion;
-import uno.api.IUnoCard;
-import uno.api.IUnoPlayer;
-import uno.api.IllegalMoveException;
-import uno.api.UnoException;
+import server.connection.ThreadAcceptConnexion;
+import uno.api.*;
 import uno.implementation.UnoGame;
-import uno.implementation.UnoPlayer;
 
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * La classe Serveur ne gère aucune socket. C'est une classe "métier" centrée sur la gestion
- * des utilisateurs connectés. Un utilisateur connecté est représenté par un objet de la
- * class UserConnexion. Les messages sont traités à un haut niveau, qui ne connaît
- * absolument pas le protocole. Les méthodes principales sont 'messagePublic' qui assure
- * la censure éventuelle des mots tabous, et 'messagePrivé' qui ne fait pas de censure.
- *
- * Cette classe est complète. C'est une classe métier dont il faudra s'approprier les principales
- * méthodes pour s'en servir depuis UserConnexion.
- */
 public class Server
 {
     private final int port;
@@ -31,11 +16,14 @@ public class Server
 
     private final UnoGame game;
 
-    private static final int initialCardCount = 7;
+    public final IUnoPlayerFactory playerFactory;
 
-    public Server(int port)
+    private static final int initialCardCount = 2;
+
+    public Server(int port, IUnoPlayerFactory playerFactory, IUnoGame gameObject)
     {
         this.port = port;
+        this.playerFactory = playerFactory;
 
         // Init
         game = UnoGame.getInstance();
@@ -61,8 +49,7 @@ public class Server
 
         sendInfoToEveryone(player.getNickname() + "c'est join à la partie");
 
-        // TODO: Create uno player from an abstract factory
-        playerConnectionList.put(player, new UnoPlayer());
+        playerConnectionList.put(player, playerFactory.CreatePlayer());
 
         sendPlayerListToAll();
     }
@@ -72,19 +59,16 @@ public class Server
         if (player == null)
             throw new ServerException("Null connection");
 
+        game.removePlayer(playerConnectionList.get(player));
+
         playerConnectionList.remove(player);
+
+        sendPlayerListToAll();
+        checkForCurrentTurnPlayerChange();
 
         sendPlayerListToAll();
     }
 
-    /**
-     * Il est parfois nécessaire que le serveur recherche la connexion correspondant à un pseudo donné. C'est
-     * par exemple le cas lorsque que l'émetteur envoie un message privé. Il donne le pseudo du destinataire
-     * mais ne sait pas s'il existe ou s'il est encore connecté. C'est le serveur qui le sait grâce à la méthode get.
-     * @param pseudo Recherche un utilisateur avec ce pseudo
-     * @return L'objet UserConnexion correspondant à ce pseudo
-     * @throws ServerException Si personne ne correspond à ce pseudo
-     */
     public PlayerConnection getPlayerConnectionFromNickname(String pseudo) throws ServerException
     {
         for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
@@ -177,6 +161,14 @@ public class Server
         catch (UnoException e) {}
     }
 
+
+    private void sendDiscardPileToAll()
+    {
+        IUnoCard lastDiscardedCard = game.getLastDiscardedCard();
+
+        for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            player.getKey().sendDiscardPile(lastDiscardedCard.getCardName(), lastDiscardedCard.getCardColor());
+    }
     private void sendPlayerListToAll()
     {
         LinkedHashMap<String, Integer> playerList = new LinkedHashMap<>();
@@ -302,9 +294,11 @@ public class Server
             {
                 if (playerCard.getCardColor().equals(cardColor) && playerCard.getCardName().equals(cardName))
                 {
+                    // Process the action
                     game.playerDiscardCard(player, playerCard);
                     sendPlayerHand(playerNickname);
                     checkForCurrentTurnPlayerChange();
+                    sendDiscardPileToAll();
                     return;
                 }
             }

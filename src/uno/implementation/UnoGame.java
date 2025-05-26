@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
-public class UnoGame
+public class UnoGame implements IUnoGame
 {
     private static UnoGame instance = null;
 
@@ -59,6 +59,20 @@ public class UnoGame
 
         if (!players.contains(player))
             players.addLast(player);
+    }
+
+    public void removePlayer(IUnoPlayer player)
+    {
+        if (player == null)
+            return;
+
+        players.remove(player);
+
+        if (isGameRunning())
+        {
+            if (players.size() == 1)
+                stopGame(players.getFirst());
+        }
     }
 
     public List<IUnoPlayer> getPlayers()

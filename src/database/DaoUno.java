@@ -1,4 +1,4 @@
-package server.database;
+package database;
 
 import java.sql.*;
 

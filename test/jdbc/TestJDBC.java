@@ -1,5 +1,5 @@
 package jdbc;
-import jdbc.DaoUno;
+import database.DaoUno;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

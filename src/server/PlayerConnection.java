@@ -1,8 +1,6 @@
-package server.network;
+package server;
 
-import server.server.Protocol;
-import server.server.Server;
-import server.server.ServerException;
+import server.connection.ThreadConnexion;
 
 import java.net.Socket;
 import java.util.AbstractMap;
@@ -222,6 +220,8 @@ public class PlayerConnection {
     {
         threadConnexion.send("@TURN_END " + playerName);
     }
+
+    public void sendDiscardPile(String cardName, String cardColor) { threadConnexion.send("@DISCARD_PILE " + cardName + " " + cardColor); }
 
     public void sendWinGame()
     {

@@ -1,4 +1,6 @@
-package server.network;
+package server.connection;
+
+import server.PlayerConnection;
 
 import java.io.BufferedReader;
 import java.io.IOException;
