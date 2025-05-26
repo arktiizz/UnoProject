@@ -1,9 +1,8 @@
 package jdbc;
-import jdbc.DaoUno;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import uno.api.IllegalMoveException;
+import server.database.*;
+
+
 
 import java.sql.Date;
 import java.sql.SQLException;
