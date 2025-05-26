@@ -18,7 +18,7 @@ public class Server
 
     public final IUnoPlayerFactory playerFactory;
 
-    private static final int initialCardCount = 2;
+    private static final int initialCardCount = 1;
 
     public Server(int port, IUnoPlayerFactory playerFactory, IUnoGame gameObject)
     {
@@ -255,12 +255,12 @@ public class Server
             if (winner == null)
                 throw new ServerException("Game winner is null");
 
+            // Get the winner nickname and send notify
             for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
             {
                 if (player.getValue().equals(winner))
                 {
                     sendPlayerWinToAll(player.getKey().getNickname());
-
                     break;
                 }
             }

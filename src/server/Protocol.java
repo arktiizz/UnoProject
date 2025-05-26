@@ -73,5 +73,5 @@
         private final static String regexWIN = "^@WIN$";
 
         // Send the winner's name
-        private final static String regexEND_GAME = "^@LOOSE \\p{Alnum}+ \\p{Alnum}+$";
+        private final static String regexEND_GAME = "^@LOOSE \\p{Alnum}+";
     }
