@@ -10,11 +10,11 @@ import java.net.Socket;
 
 public class ThreadConnection extends Thread
 {
-    private Socket socket;
-    private BufferedReader in;
-    private PrintWriter out;
-    private PlayerConnection connexion;
-    private boolean fin = false;
+    private final Socket socket;
+    private final BufferedReader in;
+    private final PrintWriter out;
+    private final PlayerConnection playerConnection;
+    private boolean isClosed = false;
 
 
     public ThreadConnection(PlayerConnection connexion, Socket socket)
@@ -25,7 +25,7 @@ public class ThreadConnection extends Thread
         if (connexion == null)
             throw new IllegalArgumentException("ConnexionUtilisateur is null");
 
-        this.connexion = connexion;
+        this.playerConnection = connexion;
         this.socket = socket;
 
         try
@@ -44,17 +44,30 @@ public class ThreadConnection extends Thread
     @Override
     public void run()
     {
-        String message;
-        while (!fin)
+        try
+        {
+            String message;
+            while (!isClosed && socket.isConnected())
+            {
+                message = in.readLine();
+
+                if(message == null)
+                    throw new IOException("Connection lost (null message string)");
+
+                playerConnection.processRequest(message);
+            }
+        }
+        catch (IOException e)
+        {
+            /* Do nothing */
+        }
+        finally
         {
             try
             {
-                message = in.readLine();
-                connexion.processRequest(message);
-            } catch (IOException e)
-            {
-                throw new RuntimeException(e);
-            }
+                playerConnection.onConnectionLost();
+                socket.close();
+            } catch (IOException e) { /* Do nothing */ }
         }
     }
 
@@ -63,7 +76,7 @@ public class ThreadConnection extends Thread
         out.println(message);
     }
 
-    public void fin() {
-        fin = true;
+    public void close() {
+        isClosed = true;
     }
 }

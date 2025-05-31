@@ -34,9 +34,6 @@
         };
 
     // ****** MESSAGES ENVOYES PAR LE SERVEUR *******
-
-
-
         /*
          * Envoyer pour confirmer la connexion du joueur, le pseudonyme de celui-ci ansi que sa capacité a lancer une partie
          * Ex: @CONNECTED Alice 1 // Connecté en tant que Alice peut lance la partie

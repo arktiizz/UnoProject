@@ -32,7 +32,10 @@ public class PlayerConnection {
         threadConnexion.start();
     }
 
-    // ************* quelques méthodes standard d'une classe Java **********************
+    public void onConnectionLost()
+    {
+        server.disconnectPlayer(this);
+    }
 
     public String getNickname() {
         return nickname;
@@ -66,16 +69,9 @@ public class PlayerConnection {
 
     public void processRequest(String request)
     {
-        if (request == null) {
-            try
-            {
-                server.disconnectPlayer(this);
-            }
-            catch (ServerException e)
-            {
-                // De toute façon, c'est mort et on ignore
-            }
-
+        if (request == null)
+        {
+            server.disconnectPlayer(this);
             return;
         }
 
@@ -110,17 +106,7 @@ public class PlayerConnection {
     {
         String[] mots = message.split(" ");
 
-        try
-        {
-            setNickname(mots[1]);
-
-            server.connectPlayer(this);
-        }
-        catch (ServerException e)
-        {
-            sendError("@ERROR nom d'utilisateur deja utilisé");
-            setNickname("");
-        }
+        server.connectPlayer(this, mots[1]);
     }
 
     /**
@@ -133,7 +119,7 @@ public class PlayerConnection {
         {
             server.disconnectPlayer(this);
             socket.close();
-            threadConnexion.fin();
+            threadConnexion.close();
         }
         catch (Exception e)
         {
