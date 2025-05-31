@@ -1,6 +1,6 @@
 package server;
 
-import server.connection.ThreadConnexion;
+import server.connection.ThreadConnection;
 
 import java.net.Socket;
 import java.util.AbstractMap;
@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class PlayerConnection {
-    private final ThreadConnexion threadConnexion;
+    private final ThreadConnection threadConnexion;
     // Voir à la fin de la classe pour la manière de gérer le protocole
 
 
@@ -28,7 +28,7 @@ public class PlayerConnection {
         this.socket = socket;
         this.server = server;
 
-        threadConnexion = new ThreadConnexion(this, socket);
+        threadConnexion = new ThreadConnection(this, socket);
         threadConnexion.start();
     }
 
@@ -177,6 +177,11 @@ public class PlayerConnection {
     }
 
     /* Send */
+
+    public void sendConnected(String nickname, boolean canStartGame)
+    {
+        threadConnexion.send("@CONNECTED " + nickname + " " + (canStartGame ? 1 : 0));
+    }
 
     public void sendInfo(String infoMessage)
     {

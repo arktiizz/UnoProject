@@ -8,7 +8,7 @@ import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.net.Socket;
 
-public class ThreadConnexion extends Thread
+public class ThreadConnection extends Thread
 {
     private Socket socket;
     private BufferedReader in;
@@ -17,7 +17,7 @@ public class ThreadConnexion extends Thread
     private boolean fin = false;
 
 
-    public ThreadConnexion(PlayerConnection connexion, Socket socket)
+    public ThreadConnection(PlayerConnection connexion, Socket socket)
     {
         if (socket == null)
             throw new IllegalArgumentException("Socket is null");

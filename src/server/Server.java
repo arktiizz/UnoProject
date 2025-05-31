@@ -1,6 +1,6 @@
 package server;
 
-import server.connection.ThreadAcceptConnexion;
+import server.connection.ThreadAcceptConnection;
 import uno.api.*;
 import uno.implementation.UnoGame;
 
@@ -29,7 +29,7 @@ public class Server
         game = UnoGame.getInstance();
 
         // Start accept connexion
-        new ThreadAcceptConnexion(this);
+        new ThreadAcceptConnection(this);
     }
 
     public int getPort() {
@@ -39,21 +39,27 @@ public class Server
     public void connectPlayer(PlayerConnection player) throws ServerException
     {
         if (player == null)
-            throw new ServerException("Null connection");
+            return;
+
+        if (game.isGameRunning())
+            return;
 
         for (Map.Entry<PlayerConnection, IUnoPlayer> playerToCheck : playerConnectionList.entrySet())
         {
             if (player.getNickname().equals(playerToCheck.getKey().getNickname()))
-                throw new ServerException("Ce pseudonyme est déja utilisé");
+                return;
         }
 
         sendInfoToEveryone(player.getNickname() + "c'est join à la partie");
 
         playerConnectionList.put(player, playerFactory.CreatePlayer());
 
+        player.sendConnected(player.getNickname(), true); // TODO: Change this to only let the first player start
+
         sendPlayerListToAll();
     }
 
+    // TODO: Disconnect the player, on socket lost connection
     public void disconnectPlayer(PlayerConnection player) throws ServerException
     {
         if (player == null)
