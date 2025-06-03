@@ -20,35 +20,46 @@ public class DaoUno {
     private final static String sqlGetIdOfPlayer = "SELECT id_player FROM player WHERE name = ?";
     // Connecte le projet à la base de données
     public static void connect() {
-        try {
+        try
+        {
             Class.forName("com.mysql.cj.jdbc.Driver");
             connection = DriverManager.getConnection("jdbc:mysql://localhost:8889/UnoProject?currentSchema=UnoProject", "uno_user", "uno_pass");
-        } catch (ClassNotFoundException e) {
+        }
+        catch (ClassNotFoundException e)
+        {
             throw new RuntimeException("Pilote de base de données introuvable", e);
-        } catch (SQLException e) {
+        }
+        catch (SQLException e)
+        {
             throw new RuntimeException("Connexion à la base de données échouée", e);
         }
     }
 
     // Retourne le nombre de joueurs dans un jeu
-    public static int getNumberPlayersInGame(int idGame) throws SQLException {
-        try (PreparedStatement request = connection.prepareStatement(sqlNbPlayers)) {
+    public static int getNumberPlayersInGame(int idGame) throws SQLException
+    {
+        try (PreparedStatement request = connection.prepareStatement(sqlNbPlayers))
+        {
             request.setInt(1, idGame);
-            try (ResultSet result = request.executeQuery()) {
-                if (result.next()) {
+
+            try (ResultSet result = request.executeQuery())
+            {
+                if (result.next())
                     return result.getInt("nb_players");
-                } else {
+                else
                     return 0; // Aucun résultat
-                }
             }
         }
     }
 
     // Retourne vrai si un joueur avec le nom donné existe dans la base de données
-    public static boolean playerExists(String name) throws SQLException {
-        try (PreparedStatement request = connection.prepareStatement(sqlSearchName)) {
+    public static boolean playerExists(String name) throws SQLException
+    {
+        try (PreparedStatement request = connection.prepareStatement(sqlSearchName))
+        {
             request.setString(1, name);
-            try (ResultSet result = request.executeQuery()) {
+            try (ResultSet result = request.executeQuery())
+            {
                 return result.next(); // Vrai si au moins une ligne est trouvée
             }
         }
@@ -106,8 +117,10 @@ public class DaoUno {
         }
     }
 
-    public static void insertPlayerInGame(int idGame, int idPlayer){
-        try (PreparedStatement request = connection.prepareStatement(sqlInsertPlayerInGame)) {
+    public static void insertPlayerInGame(int idGame, int idPlayer)
+    {
+        try (PreparedStatement request = connection.prepareStatement(sqlInsertPlayerInGame))
+        {
             request.setInt(1, idGame);
             request.setInt(2, idPlayer);
             request.executeUpdate();
@@ -121,33 +134,44 @@ public class DaoUno {
                 PreparedStatement ps2 = connection.prepareStatement("DELETE FROM Game;");
                 PreparedStatement ps3 = connection.prepareStatement("ALTER TABLE Player AUTO_INCREMENT = 1;");
                 PreparedStatement ps4 = connection.prepareStatement("ALTER TABLE Game AUTO_INCREMENT = 1;")
-        ) {
+        )
+        {
             ps1.executeUpdate();
             ps2.executeUpdate();
             ps3.executeUpdate();
             ps4.executeUpdate();
-        } catch (SQLException e) {
+        } catch (SQLException e)
+        {
             throw new SQLException("Problème de reset table", e);
         }
     }
 
-    public static int getLastGameId(){
-        try (PreparedStatement request = connection.prepareStatement(sqlGetLastIdGame);
-         ResultSet result = request.executeQuery()) {
-        if (result.next()) {
-            return result.getInt("last_id");
+    public static int getLastGameId() throws SQLException
+    {
+        try (PreparedStatement request = connection.prepareStatement(sqlGetLastIdGame); ResultSet result = request.executeQuery())
+        {
+            if (result.next())
+            {
+                return result.getInt("last_id");
+            }
         }
-    }
-    throw new SQLException("Aucun jeu trouvé dans la base de données.");
+        catch (SQLException e)
+        {
+            throw new SQLException("Aucun jeu trouvé dans la base de données.");
+        }
+
+        return 0;
     }
 
-    public static int getPlayerIdByName(String name) throws SQLException {
-        try (PreparedStatement request = connection.prepareStatement(sqlGetIdOfPlayer)) {
+    public static int getPlayerIdByName(String name) throws SQLException
+    {
+        try (PreparedStatement request = connection.prepareStatement(sqlGetIdOfPlayer))
+        {
             request.setString(1, name);
-            try (ResultSet result = request.executeQuery()) {
-                if (result.next()) {
+            try (ResultSet result = request.executeQuery())
+            {
+                if (result.next())
                     return result.getInt("id_player");
-                }
             }
         }
         throw new SQLException("Aucun joueur trouvé avec le nom : " + name);

@@ -3,7 +3,6 @@ package server;
 import server.connection.ThreadAcceptConnection;
 import uno.api.*;
 import uno.implementation.UnoGame;
-import java.util.Date;
 import java.time.LocalDate;
 import java.util.AbstractMap;
 import java.util.ArrayList;
@@ -11,6 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import database.DaoUno;
+import java.sql.Date;
 
 public class Server
 {
@@ -304,7 +304,6 @@ public class Server
     private void finishGame()
     {
         registerResult();
-        // TODO: Connecting and register result in the database
 
         IUnoPlayer winner = game.getWinner();
         game.reset();
@@ -412,8 +411,10 @@ public class Server
         }
     }
     
-    private void registerResult() {
-        try {
+    private void registerResult()
+    {
+        try
+        {
             LocalDate date = LocalDate.now();
             DaoUno.connect();
 
@@ -421,7 +422,8 @@ public class Server
 
             int idGame = DaoUno.getLastGameId();
     
-            for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet()) {
+            for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
+            {
                 String name = player.getKey().getNickname();
     
                 DaoUno.insertPlayer(name);
@@ -433,7 +435,9 @@ public class Server
                 DaoUno.updateScoreOfPlayer(idGame, idPlayer, score);
             }
     
-        } catch (Exception e) {
+        }
+        catch (Exception e)
+        {
             e.printStackTrace();
         }
     }
