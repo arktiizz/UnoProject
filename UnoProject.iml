@@ -8,6 +8,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
+<<<<<<< HEAD
     <orderEntry type="module-library" scope="TEST">
       <library name="JUnit4">
         <CLASSES>
@@ -36,5 +37,8 @@
     </orderEntry>
     <orderEntry type="library" exported="" name="lib" level="project" />
     <orderEntry type="library" name="mysql-connector-j-9.3.0" level="project" />
+=======
+    <orderEntry type="library" name="lib" level="project" />
+>>>>>>> e202b0b742c7b7c4766e7e75868dba38ec17430e
   </component>
 </module>

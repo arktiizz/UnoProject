@@ -1,6 +1,6 @@
 package server;
 
-import server.connection.ThreadConnexion;
+import server.connection.ThreadConnection;
 
 import java.net.Socket;
 import java.util.AbstractMap;
@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.regex.Pattern;
 
 public class PlayerConnection {
-    private final ThreadConnexion threadConnexion;
+    private final ThreadConnection threadConnexion;
     // Voir à la fin de la classe pour la manière de gérer le protocole
 
 
@@ -28,11 +28,14 @@ public class PlayerConnection {
         this.socket = socket;
         this.server = server;
 
-        threadConnexion = new ThreadConnexion(this, socket);
+        threadConnexion = new ThreadConnection(this, socket);
         threadConnexion.start();
     }
 
-    // ************* quelques méthodes standard d'une classe Java **********************
+    public void onConnectionLost()
+    {
+        server.disconnectPlayer(this);
+    }
 
     public String getNickname() {
         return nickname;
@@ -66,16 +69,9 @@ public class PlayerConnection {
 
     public void processRequest(String request)
     {
-        if (request == null) {
-            try
-            {
-                server.disconnectPlayer(this);
-            }
-            catch (ServerException e)
-            {
-                // De toute façon, c'est mort et on ignore
-            }
-
+        if (request == null)
+        {
+            server.disconnectPlayer(this);
             return;
         }
 
@@ -110,17 +106,7 @@ public class PlayerConnection {
     {
         String[] mots = message.split(" ");
 
-        try
-        {
-            setNickname(mots[1]);
-
-            server.connectPlayer(this);
-        }
-        catch (ServerException e)
-        {
-            sendError("@ERROR nom d'utilisateur deja utilisé");
-            setNickname("");
-        }
+        server.connectPlayer(this, mots[1]);
     }
 
     /**
@@ -133,7 +119,7 @@ public class PlayerConnection {
         {
             server.disconnectPlayer(this);
             socket.close();
-            threadConnexion.fin();
+            threadConnexion.close();
         }
         catch (Exception e)
         {
@@ -177,6 +163,11 @@ public class PlayerConnection {
     }
 
     /* Send */
+
+    public void sendConnected(String nickname, boolean canStartGame)
+    {
+        threadConnexion.send("@CONNECTED " + nickname + " " + (canStartGame ? 1 : 0));
+    }
 
     public void sendInfo(String infoMessage)
     {

@@ -6,7 +6,7 @@
         /*
         Message envoyé lorsque le joueur connecté donne son pseudo. Par exemple @CONNEXION Alice"
         */
-            public final static String regexCONNECTION = "^@CONNECT \\p{Alnum}+$";
+        public final static String regexCONNECTION = "^@CONNECT \\p{Alnum}+$";
 
         public final static String regexDISCONNECTION = "^@DISCONNECT";			// évident
 
@@ -34,6 +34,13 @@
         };
 
     // ****** MESSAGES ENVOYES PAR LE SERVEUR *******
+        /*
+         * Envoyer pour confirmer la connexion du joueur, le pseudonyme de celui-ci ansi que sa capacité a lancer une partie
+         * Ex: @CONNECTED Alice 1 // Connecté en tant que Alice peut lance la partie
+         * Ex: @CONNECTED Bob 0 // Conecté en tant que bob, et ne peut pas lancer la partie
+         */
+        private final static String regexCONNECTED = "^@CONNECTED \\p{Alnum}+ \\d$";
+
         private final static String regexGAME_START = "^@GAME_START$";
 
         /*
@@ -73,5 +80,5 @@
         private final static String regexWIN = "^@WIN$";
 
         // Send the winner's name
-        private final static String regexEND_GAME = "^@LOOSE \\p{Alnum}+ \\p{Alnum}+$";
+        private final static String regexEND_GAME = "^@LOOSE \\p{Alnum}+";
     }

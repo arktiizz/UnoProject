@@ -7,11 +7,11 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-public class ThreadAcceptConnexion extends Thread
+public class ThreadAcceptConnection extends Thread
 {
     private final ServerSocket serverSocket;
     private Server Server;
-    public ThreadAcceptConnexion(Server Server)
+    public ThreadAcceptConnection(Server Server)
     {
         this.Server = Server;
 
