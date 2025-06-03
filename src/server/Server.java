@@ -284,7 +284,7 @@ public class Server
     private void checkForCurrentTurnPlayerChange()
     {
         String curPlayer = getCurrentTurnPlayerNickname();
-        if (lastCurrentTurnPlayerName.equals(curPlayer))
+        if (curPlayer == null || curPlayer.isBlank() || lastCurrentTurnPlayerName.equals(curPlayer))
             return;
 
         if (!lastCurrentTurnPlayerName.isEmpty())
@@ -300,7 +300,7 @@ public class Server
 
     private void finishGame()
     {
-
+        // TODO: Connecting and register result in the database
         IUnoPlayer winner = game.getWinner();
         game.reset();
 
@@ -314,7 +314,7 @@ public class Server
             }
         }
 
-        sendPlayerWinToAll(" "); // Send empty winner but must notify for game finish
+        sendPlayerWinToAll("Unknown"); // Send empty winner but must notify for game finish
     }
 
     private void OnIllegalMoveException(String playerNickname, String errorMessage)
@@ -336,8 +336,8 @@ public class Server
                     // Process the action
                     game.playerDiscardCard(player, playerCard);
                     sendPlayerHand(playerNickname);
-                    checkForCurrentTurnPlayerChange();
                     sendDiscardPileToAll();
+                    checkForCurrentTurnPlayerChange();
                     return;
                 }
             }

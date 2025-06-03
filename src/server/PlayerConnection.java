@@ -181,7 +181,7 @@ public class PlayerConnection {
 
     public void sendPlayerList(Map<String, Integer> playerAndCards)
     {
-        StringBuilder message = new StringBuilder("@PLAYER_LIST ");
+        StringBuilder message = new StringBuilder("@PLAYER_LIST");
         for (Map.Entry<String, Integer> player : playerAndCards.entrySet())
             message.append(" (").append(player.getKey()).append(";").append(player.getValue()).append(")");
 
@@ -190,7 +190,7 @@ public class PlayerConnection {
 
     public void sendPlayerHand(ArrayList<AbstractMap.SimpleEntry<String, String>> handContent)
     {
-        StringBuilder message = new StringBuilder("@HAND ");
+        StringBuilder message = new StringBuilder("@HAND");
         for (AbstractMap.SimpleEntry<String, String> player : handContent)
             message.append(" (").append(player.getKey()).append(";").append(player.getValue()).append(")");
 
