@@ -16,6 +16,8 @@ public class DaoUno {
     private final static String sqlChangeScore = "UPDATE score SET score = ? WHERE id_game = ? AND id_player = ?"; // Met à jour le score d'un joueur dans un jeu
     private final static String sqlInsertGame = "INSERT INTO game (date_game) VALUES (?)"; // Insère un jeu dans la base de données
     private final static String sqlInsertPlayerInGame= "INSERT INTO score (id_game, id_player, score) VALUES (?, ?, 0)"; // Initialiser pour le joueur sa partie
+    private final static String sqlGetLastIdGame="SELECT MAX(id_game) AS last_id FROM game";
+    private final static String sqlGetIdOfPlayer = "SELECT id_player FROM player WHERE name = ?";
     // Connecte le projet à la base de données
     public static void connect() {
         try {
@@ -128,4 +130,27 @@ public class DaoUno {
             throw new SQLException("Problème de reset table", e);
         }
     }
+
+    public static int getLastGameId(){
+        try (PreparedStatement request = connection.prepareStatement(sqlGetLastIdGame);
+         ResultSet result = request.executeQuery()) {
+        if (result.next()) {
+            return result.getInt("last_id");
+        }
+    }
+    throw new SQLException("Aucun jeu trouvé dans la base de données.");
+    }
+
+    public static int getPlayerIdByName(String name) throws SQLException {
+        try (PreparedStatement request = connection.prepareStatement(sqlGetIdOfPlayer)) {
+            request.setString(1, name);
+            try (ResultSet result = request.executeQuery()) {
+                if (result.next()) {
+                    return result.getInt("id_player");
+                }
+            }
+        }
+        throw new SQLException("Aucun joueur trouvé avec le nom : " + name);
+    }
+    
 }
