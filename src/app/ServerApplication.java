@@ -1,7 +1,6 @@
 package app;
 
 import server.Server;
-import uno.api.IUnoGame;
 import uno.api.IUnoPlayerFactory;
 import uno.implementation.UnoGame;
 import uno.implementation.UnoPlayerFactory;
@@ -13,8 +12,8 @@ public class ServerApplication
     {
         IUnoPlayerFactory playerFactory = new UnoPlayerFactory();
 
-        Server server = new Server(4567, playerFactory, UnoGame.getInstance());
+        new Server(4567, playerFactory, UnoGame.getInstance());
 
-        while (true) {}
+        while (true) { /* Infinity loop (async game running) */ }
     }
 }
