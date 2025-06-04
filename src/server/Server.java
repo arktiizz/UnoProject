@@ -309,6 +309,7 @@ public class Server
 
         sendPlayerWinToAll("Unknown"); // Send empty winner but must notify for game finish
 
+        lastCurrentTurnPlayerName = "";
         game.reset();
     }
 
