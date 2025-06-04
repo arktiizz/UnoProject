@@ -2,7 +2,8 @@ package database;
 
 import java.sql.*;
 
-public class DaoUno {
+public class DaoUno
+{
     private static Connection connection = null;
 
     /*
