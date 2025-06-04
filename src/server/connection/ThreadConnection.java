@@ -51,15 +51,12 @@ public class ThreadConnection extends Thread
             {
                 message = in.readLine();
 
-                if(message == null)
-                    throw new IOException("Connection lost (null message string)");
-
                 playerConnection.processRequest(message);
             }
         }
         catch (IOException e)
         {
-            /* Do nothing */
+            System.out.println("connection exception : " + e.getMessage());
         }
         finally
         {

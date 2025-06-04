@@ -75,17 +75,18 @@ public class Server
         if (player == null)
             return;
 
+        boolean gameWasRunning = game.isGameRunning();
+
         game.removePlayer(playerConnectionList.get(player));
 
         playerConnectionList.remove(player);
 
         sendPlayerListToAll();
-        checkForCurrentTurnPlayerChange();
 
-        sendPlayerListToAll();
-
-        if (playerConnectionList.size() == 1 && game.isGameRunning())
+        if ((!game.isGameRunning()) && gameWasRunning)
             finishGame();
+        else if (game.isGameRunning())
+            checkForCurrentTurnPlayerChange();
     }
 
     public int getPlayerCount()
@@ -132,7 +133,8 @@ public class Server
 
     public void sendError(String playerDestinationNickname, String errorMessage)
     {
-        try {
+        try
+        {
             getPlayerConnectionFromNickname(playerDestinationNickname).sendError(errorMessage);
         } catch (ServerException e) { /* Do nothing */ }
     }
@@ -140,18 +142,6 @@ public class Server
     public void sendErrorToPlayerConnection(PlayerConnection playerConnection, String errorMessage)
     {
         playerConnection.sendError(errorMessage);
-    }
-
-    public void sendInfo(String playerDestinationNickname, String errorMessage)
-    {
-        try {
-            getPlayerConnectionFromNickname(playerDestinationNickname).sendInfo(errorMessage);
-        } catch (ServerException e) { /* Do nothing */ }
-    }
-
-    public void sendInfoToPlayerConnection(PlayerConnection playerConnection, String errorMessage)
-    {
-        playerConnection.sendInfo(errorMessage);
     }
 
     // ******* Partie "métier" *****
@@ -245,7 +235,7 @@ public class Server
     }
     private String getCurrentTurnPlayerNickname()
     {
-        IUnoPlayer curPlayer = null;
+        IUnoPlayer curPlayer;
 
         try
         {
@@ -286,15 +276,15 @@ public class Server
 
     private void checkForCurrentTurnPlayerChange()
     {
+        if (!game.isGameRunning())
+            finishGame();
+
         String curPlayer = getCurrentTurnPlayerNickname();
         if (curPlayer == null || curPlayer.isBlank() || lastCurrentTurnPlayerName.equals(curPlayer))
             return;
 
         if (!lastCurrentTurnPlayerName.isEmpty())
             sendTurnEndToEveryone(lastCurrentTurnPlayerName);
-
-        if (!game.isGameRunning())
-            finishGame();
 
         lastCurrentTurnPlayerName = curPlayer;
         sendTurnStartToEveryone(curPlayer);
@@ -306,7 +296,6 @@ public class Server
         registerResult();
 
         IUnoPlayer winner = game.getWinner();
-        game.reset();
 
         // Get the winner nickname and send notify
         for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
@@ -319,6 +308,8 @@ public class Server
         }
 
         sendPlayerWinToAll("Unknown"); // Send empty winner but must notify for game finish
+
+        game.reset();
     }
 
     private void OnIllegalMoveException(String playerNickname, String errorMessage)
@@ -392,6 +383,10 @@ public class Server
         {
             sendError(playerNickname, "Une erreur du serveur est survenu.");
         }
+        catch(UnoException e)
+        {
+            System.out.println("Uno except caught : " + e.getMessage());
+        }
     }
 
     public void playerSayUno(String playerNickname)
@@ -438,7 +433,7 @@ public class Server
         }
         catch (Exception e)
         {
-            e.printStackTrace();
+            System.out.println("Erreur dans l'enregistrement en bdd : " + e.getMessage());
         }
     }
     
