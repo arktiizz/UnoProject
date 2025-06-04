@@ -197,8 +197,14 @@ public class Server
     {
         IUnoCard lastDiscardedCard = game.getLastDiscardedCard();
 
+
         for (Map.Entry<PlayerConnection, IUnoPlayer> player : playerConnectionList.entrySet())
-            player.getKey().sendDiscardPile(lastDiscardedCard.getCardName(), lastDiscardedCard.getCardColor());
+        {
+            if (lastDiscardedCard == null)
+                player.getKey().sendDiscardPile("None", "None");
+            else
+                player.getKey().sendDiscardPile(lastDiscardedCard.getCardName(), lastDiscardedCard.getCardColor());
+        }
     }
     private void sendPlayerListToAll()
     {
@@ -221,6 +227,8 @@ public class Server
                 hand.add(new AbstractMap.SimpleEntry<>(card.getCardName(), card.getCardColor()));
 
             getPlayerConnectionFromNickname(playerNickname).sendPlayerHand(hand);
+
+            sendPlayerListToAll();
         }
         catch (ServerException e)
         {
@@ -304,8 +312,7 @@ public class Server
             {
                 sendPlayerWinToAll(player.getKey().getNickname());
 
-                lastCurrentTurnPlayerName = "";
-                game.reset();
+                reset();
 
                 return;
             }
@@ -313,8 +320,17 @@ public class Server
 
         sendPlayerWinToAll("Unknown"); // Send empty winner but must notify for game finish
 
-        lastCurrentTurnPlayerName = "";
+        reset();
+    }
+
+    private void reset()
+    {
         game.reset();
+
+        sendPlayerListToAll();
+        sendDiscardPileToAll();
+        sendPlayerHandToEveryone();
+        lastCurrentTurnPlayerName = "";
     }
 
     private void OnIllegalMoveException(String playerNickname, String errorMessage)

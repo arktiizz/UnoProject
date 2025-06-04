@@ -275,15 +275,20 @@ public class UnoGame implements IUnoGame
     @Override
     public void reset()
     {
+        for (IUnoPlayer player : getPlayers())
+            player.getPlayerHand().getHand().clear();
+
         gameRunning = false;
         hasPlayerPlayedCard = false;
         hasPlayerDrawnCard = false;
         doesLastCardEffectApplied = false;
+        currentPlayer = 0;
+        gameWinner = null;
+
         players.clear();
         playersHowSaidUno.clear();
         cardManager.reset();
-        currentPlayer = 0;
-        gameWinner = null;
+
         populateCards();
     }
 
