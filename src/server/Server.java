@@ -303,6 +303,10 @@ public class Server
             if (player.getValue().equals(winner))
             {
                 sendPlayerWinToAll(player.getKey().getNickname());
+
+                lastCurrentTurnPlayerName = "";
+                game.reset();
+
                 return;
             }
         }

@@ -267,8 +267,6 @@ public class UnoGame implements IUnoGame
         if (!isGameRunning())
             throw new UnoException("Failed to stop game, game is not running");
 
-        reset();
-
         gameRunning = false;
 
         gameWinner = winner;
