@@ -60,12 +60,8 @@ public class UnoCardManager
 
     public void reset()
     {
-        if (DiscardPile.isEmpty())
-            return;
-
-        DrawPile.addAll(DiscardPile);
+        DrawPile.clear();
         DiscardPile.clear();
-        shuffleDrawPile();
     }
 
     private void recycleDiscardPile()

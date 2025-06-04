@@ -24,7 +24,12 @@ public class UnoGame implements IUnoGame
 
     private UnoGame()
     {
-    	// Init cards
+        populateCards();
+    }
+
+    public void populateCards()
+    {
+        // Init cards
         for (int i = 0; i <= 9; i++)
         {
             cardManager.addCard(new UnoNumberCard(i, "Blue"));
@@ -56,7 +61,7 @@ public class UnoGame implements IUnoGame
     public void addPlayer(IUnoPlayer player) throws UnoException
     {
         if (isGameRunning())
-            throw new UnoException("Can't add player to game, the game is already running");
+            throw new UnoException("Impossible d'ajouter le joueur : le jeu est en cours");
 
         if (!players.contains(player))
             players.addLast(player);
@@ -101,25 +106,25 @@ public class UnoGame implements IUnoGame
         if (player != getCurrentTurnPlayer())
         {
             punishPlayer(player, false);
-            throw new IllegalMoveException("Can't perform actions, player is not the current player");
+            throw new IllegalMoveException("Impossible de jouer la carte : ce n'est pas votre tour");
         }
 
         if (getLastDiscardedCard() != null && !getLastDiscardedCard().canCardBePlacedOver(card))
         {
             punishPlayer(player, true);
-            throw new IllegalMoveException("Can't place this card");
+            throw new IllegalMoveException("Impossible de placer cette carte");
         }
 
         if(hasPlayerPlayedCard)
         {
             punishPlayer(player, true);
-            throw new IllegalMoveException("Player already discarded a card");
+            throw new IllegalMoveException("Vous avez deja placé une carte");
         }
 
         if (player.getPlayerHand().getHand().size() == 1 && !playersHowSaidUno.contains(player))
         {
             punishPlayer(player, false);
-            throw new IllegalMoveException("Player don't said uno before placing his last card");
+            throw new IllegalMoveException("Vous n'avez pas dit uno avant de placer votre dernière carte");
         }
         player.getPlayerHand().removeFromHand(card);
 
@@ -138,18 +143,18 @@ public class UnoGame implements IUnoGame
     public void playerDrawCard(IUnoPlayer player) throws IllegalMoveException
     {
         if (player == null)
-            throw new IllegalArgumentException("Failed to player draw card, player is null");
+            throw new UnoException("Failed to player draw card, player is null");
 
         if (!player.equals(getCurrentTurnPlayer()))
         {
             punishPlayer(player, false);
-            throw new IllegalMoveException("Can't perform actions, player is not the current player");
+            throw new IllegalMoveException("Ce n'est pas votre tour !");
         }
 
         if (hasPlayerDrawnCard || hasPlayerPlayedCard)
         {
             punishPlayer(player, false);
-            throw new IllegalMoveException("Player already played this turn");
+            throw new IllegalMoveException("Vous avez deja jouer ce tour ci.");
         }
 
         hasPlayerDrawnCard = true;
@@ -160,12 +165,12 @@ public class UnoGame implements IUnoGame
     public void playerSayUno(IUnoPlayer player)
     {
         if (player == null)
-            throw new IllegalArgumentException("Failed to player draw card, player is null");
+            throw new UnoException("Failed to player draw card, player is null");
 
         if (player.getPlayerHand().getHand().size() > 1)
         {
             punishPlayer(player, false);
-            throw new IllegalMoveException("Uno said with more than 1 card in the player hand");
+            throw new IllegalMoveException("Il vous reste plus d'une carte !");
         }
 
         if (!playersHowSaidUno.contains(player))
@@ -176,17 +181,17 @@ public class UnoGame implements IUnoGame
     public void playerEndTurn(IUnoPlayer player) throws IllegalMoveException
     {
         if (player == null)
-            throw new IllegalArgumentException("Failed to player draw card, player is null");
+            throw new UnoException("Failed to player draw card, player is null");
 
         if (player != getCurrentTurnPlayer())
         {
             punishPlayer(player, false);
-            throw new IllegalMoveException("Can't perform actions, player is not the current player");
+            throw new IllegalMoveException("Ce n'est pas votre tour !");
         }
         if (!hasPlayerDrawnCard && !hasPlayerPlayedCard)
         {
             punishPlayer(player, true);
-            throw new IllegalMoveException("Can't end the turn, the player doesn't do actions");
+            throw new IllegalMoveException("Vous n'avez pas joué ce tour ci !");
         }
         nextPlayer();
     }
@@ -221,6 +226,8 @@ public class UnoGame implements IUnoGame
 
     	if (players.size() < 2)
     		throw new IllegalStateException("Failed to start game, too few players");
+
+        gameWinner = null;
 
     	gameRunning = true;
 
@@ -260,6 +267,8 @@ public class UnoGame implements IUnoGame
         if (!isGameRunning())
             throw new UnoException("Failed to stop game, game is not running");
 
+        reset();
+
         gameRunning = false;
 
         gameWinner = winner;
@@ -275,6 +284,9 @@ public class UnoGame implements IUnoGame
         players.clear();
         playersHowSaidUno.clear();
         cardManager.reset();
+        currentPlayer = 0;
+        gameWinner = null;
+        populateCards();
     }
 
     @Override
