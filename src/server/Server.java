@@ -1,23 +1,23 @@
 package server;
 
-import server.connection.ThreadAcceptConnection;
-import uno.api.*;
-import uno.implementation.UnoGame;
 import java.time.LocalDate;
 import java.util.AbstractMap;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import database.DaoUno;
 import java.sql.Date;
+import database.DaoUno;
+
+import server.connection.ThreadAcceptConnection;
+import uno.api.*;
 
 public class Server
 {
     private final int port;
     private final LinkedHashMap<PlayerConnection, IUnoPlayer> playerConnectionList = new LinkedHashMap<>();
 
-    private final UnoGame game;
+    private final IUnoGame game;
 
     public final IUnoPlayerFactory playerFactory;
 
@@ -29,7 +29,7 @@ public class Server
         this.playerFactory = playerFactory;
 
         // Init
-        game = UnoGame.getInstance(); // TODO: set by the abstract gameObject
+        game = gameObject;
 
         // Start accept connexion
         new ThreadAcceptConnection(this);

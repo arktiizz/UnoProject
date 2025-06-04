@@ -52,6 +52,7 @@ public class UnoGame implements IUnoGame
         return instance;
     }
 
+    @Override
     public void addPlayer(IUnoPlayer player) throws UnoException
     {
         if (isGameRunning())
@@ -61,6 +62,7 @@ public class UnoGame implements IUnoGame
             players.addLast(player);
     }
 
+    @Override
     public void removePlayer(IUnoPlayer player)
     {
         if (player == null)
@@ -75,10 +77,12 @@ public class UnoGame implements IUnoGame
         }
     }
 
+    @Override
     public List<IUnoPlayer> getPlayers()
     {
         return players;
     }
+    @Override
     public IUnoPlayer getCurrentTurnPlayer() throws UnoException
     {
         if (players.isEmpty())
@@ -91,6 +95,7 @@ public class UnoGame implements IUnoGame
     }
 
     // Return if the card is successfully discarded
+    @Override
     public void playerDiscardCard(IUnoPlayer player, IUnoCard card) throws UnoException, IllegalMoveException
     {
         if (player != getCurrentTurnPlayer())
@@ -129,6 +134,7 @@ public class UnoGame implements IUnoGame
             stopGame(player);
     }
 
+    @Override
     public void playerDrawCard(IUnoPlayer player) throws IllegalMoveException
     {
         if (player == null)
@@ -150,6 +156,7 @@ public class UnoGame implements IUnoGame
         drawCard(player);
     }
 
+    @Override
     public void playerSayUno(IUnoPlayer player)
     {
         if (player == null)
@@ -165,6 +172,7 @@ public class UnoGame implements IUnoGame
             playersHowSaidUno.add(player);
     }
 
+    @Override
     public void playerEndTurn(IUnoPlayer player) throws IllegalMoveException
     {
         if (player == null)
@@ -202,6 +210,7 @@ public class UnoGame implements IUnoGame
         }
     }
 
+    @Override
     public void startGame(IUnoPlayer startingPlayer) throws UnoException
     {
         if (startingPlayer == null || !players.contains(startingPlayer))
@@ -230,6 +239,7 @@ public class UnoGame implements IUnoGame
         turnStart(getCurrentTurnPlayer());
     }
 
+    @Override
     public void drawCard(IUnoPlayer player)
     {
         if (player == null)
@@ -255,6 +265,7 @@ public class UnoGame implements IUnoGame
         gameWinner = winner;
     }
 
+    @Override
     public void reset()
     {
         gameRunning = false;
@@ -266,6 +277,7 @@ public class UnoGame implements IUnoGame
         cardManager.reset();
     }
 
+    @Override
     public boolean isGameRunning()
     {
         return gameRunning;
@@ -275,9 +287,11 @@ public class UnoGame implements IUnoGame
         return cardManager;
     }
 
+    @Override
     public IUnoCard getLastDiscardedCard() {
         return getCardManager().getLastDiscardedCard();
     }
 
+    @Override
     public IUnoPlayer getWinner() { return gameWinner; }
 }
